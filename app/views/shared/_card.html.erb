@@ -1,4 +1,4 @@
-<div class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow duration-300 mb-4">
+<div class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow duration-300 mb-4" role="article">
   <% if header %>
     <div class="bg-gray-100 px-4 py-3 border-b border-gray-200">
       <h3 class="text-lg font-semibold text-gray-800"><%= header %></h3>
@@ -40,7 +40,7 @@
     <% if actions && actions.any? %>
       <div class="mt-4 flex flex-wrap gap-2">
         <% actions.each do |action| %>
-          <%= link_to action[:label], action[:path], class: "px-3 py-1 text-sm rounded #{action[:primary] ? 'bg-blue-600 text-white hover:bg-blue-700' : 'bg-gray-200 text-gray-700 hover:bg-gray-300'}" %>
+          <%= link_to action[:label], action[:path], class: "px-3 py-1 text-sm rounded focus:outline-none #{action[:primary] ? 'bg-blue-600 text-white hover:bg-blue-700 focus:ring focus:ring-blue-300' : 'bg-gray-200 text-gray-700 hover:bg-gray-300 focus:ring focus:ring-gray-300'}" %>
         <% end %>
       </div>
     <% end %>

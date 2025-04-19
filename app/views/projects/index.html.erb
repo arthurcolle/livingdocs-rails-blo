@@ -10,7 +10,7 @@
 
   <div id="projects" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
     <% @projects.each do |project| %>
-      <div>
+      <div class="p-2">
         <%= card_for project, 
           title: project.name,
           subtitle: project.description ? truncate(project.description, length: 100) : nil,
