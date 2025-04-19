@@ -1,10 +1,25 @@
-<p style="color: green"><%= notice %></p>
+<div class="container mx-auto px-4 py-8">
+  <p class="text-green-600 mb-4"><%= notice %></p>
 
-<%= render @project %>
-
-<div>
-  <%= link_to "Edit this project", edit_project_path(@project) %> |
-  <%= link_to "Back to projects", projects_path %>
-
-  <%= button_to "Destroy this project", @project, method: :delete %>
+  <div class="max-w-2xl mx-auto">
+    <%= card_for @project,
+      header: "Project Details",
+      title: @project.name,
+      content: simple_format(@project.description),
+      fields: [
+        { label: "Status", value: @project.respond_to?(:status) ? @project.status : "Active" },
+        { label: "Created at", value: @project.created_at.strftime("%B %d, %Y at %I:%M %p") },
+        { label: "Updated at", value: @project.updated_at.strftime("%B %d, %Y at %I:%M %p") }
+      ],
+      footer: @project.respond_to?(:organization) && @project.organization ? "Organization: #{@project.organization.name}" : nil,
+      actions: [
+        { label: "Edit", path: edit_project_path(@project), primary: true },
+        { label: "Back to projects", path: projects_path }
+      ]
+    %>
+    
+    <div class="mt-4">
+      <%= button_to "Delete this project", @project, method: :delete, class: "px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700", data: { confirm: "Are you sure?" } %>
+    </div>
+  </div>
 </div>
