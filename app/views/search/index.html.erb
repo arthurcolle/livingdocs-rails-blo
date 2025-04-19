@@ -1,14 +1,189 @@
-<div class="search-page container mx-auto px-4 py-8">
-  <div class="max-w-5xl mx-auto">
-    <div class="mb-8 flex flex-col items-center">
-      <h1 class="text-3xl font-bold text-center mb-4">Search</h1>
-      <p class="text-gray-600 text-center mb-8 max-w-2xl">Find content across your organization and upload files to share with your team</p>
-    </div>
-
-    <!-- Enhanced Chat-like search bar -->
-    <div class="relative max-w-4xl mx-auto mb-8">
-      <%= form_with url: search_path, method: :get, class: "search-form", data: { turbo_frame: "search_results", turbo_action: "advance", controller: "search-filters" } do |f| %>
-        <div class="relative flex items-center">
+<div class="search-page min-h-screen flex flex-col">
+  <div class="flex-grow container mx-auto px-4 py-8">
+    <div class="max-w-3xl mx-auto">
+      <!-- Chat-like interface -->
+      <div id="search_results" class="mb-6">
+        <% if params[:term].present? %>
+          <div class="bg-gray-50 rounded-xl p-6 mb-4">
+            <div class="flex items-start">
+              <div class="flex-shrink-0">
+                <div class="w-10 h-10 rounded-full bg-indigo-100 flex items-center justify-center">
+                  <svg class="h-6 w-6 text-indigo-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+                  </svg>
+                </div>
+              </div>
+              <div class="ml-4 flex-1">
+                <div class="text-sm font-medium text-gray-900">You</div>
+                <div class="mt-1 text-sm text-gray-700">
+                  <%= params[:term] %>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="bg-white rounded-xl p-6 shadow-md mb-8">
+            <div class="flex items-start">
+              <div class="flex-shrink-0">
+                <div class="w-10 h-10 rounded-full bg-gradient-to-r from-purple-600 to-indigo-600 flex items-center justify-center">
+                  <svg class="h-6 w-6 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+                  </svg>
+                </div>
+              </div>
+              <div class="ml-4 flex-1">
+                <div class="text-sm font-medium text-gray-900">Search Assistant</div>
+                <div class="mt-1 text-sm text-gray-700">
+                  <p class="mb-3">Here are the results for "<strong><%= params[:term] %></strong>":</p>
+                  
+                  <% if @search_results[:total_count] > 0 || @search_results[:semantic_results]&.any? %>
+                    <!-- Search results display -->
+                    <div class="space-y-6">
+                      <% if @search_results[:semantic_results]&.any? %>
+                        <div class="mb-4">
+                          <h3 class="text-sm font-semibold flex items-center text-purple-700 mb-2">
+                            <svg class="h-4 w-4 mr-1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                              <path d="M10 12a2 2 0 100-4 2 2 0 000 4z" />
+                              <path fill-rule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clip-rule="evenodd" />
+                            </svg>
+                            Best Semantic Matches
+                          </h3>
+                          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <% @search_results[:semantic_results].first(4).each do |semantic_result| %>
+                              <div class="border border-purple-200 rounded-lg p-3 bg-purple-50 hover:bg-purple-100 transition">
+                                <div class="flex justify-between items-start">
+                                  <div>
+                                    <span class="inline-block text-xs font-medium text-purple-800 mb-1"><%= semantic_result[:type].titleize %></span>
+                                    <h4 class="text-sm font-medium text-gray-900 line-clamp-1">
+                                      <%= link_to semantic_result[:document].respond_to?(:name) ? semantic_result[:document].name : semantic_result[:document].to_s,
+                                              polymorphic_path(semantic_result[:document]),
+                                              class: "hover:text-purple-700" %>
+                                    </h4>
+                                    <% if semantic_result[:document].respond_to?(:description) && semantic_result[:document].description.present? %>
+                                      <p class="text-xs text-purple-700 mt-1 line-clamp-2"><%= semantic_result[:document].description %></p>
+                                    <% end %>
+                                  </div>
+                                  <span class="text-xs bg-purple-200 text-purple-800 rounded-full px-2 py-0.5">
+                                    <%= number_to_percentage(semantic_result[:similarity] * 100, precision: 0) %>
+                                  </span>
+                                </div>
+                              </div>
+                            <% end %>
+                          </div>
+                          
+                          <% if @search_results[:semantic_results].count > 4 %>
+                            <div class="mt-2 text-right">
+                              <%= link_to search_path(params.permit!.merge(semantic_only: true)), class: "text-sm text-purple-600 hover:text-purple-800 flex items-center justify-end" do %>
+                                See all <%= @search_results[:semantic_results].count %> semantic matches
+                                <svg class="h-4 w-4 ml-1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                                  <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd" />
+                                </svg>
+                              <% end %>
+                            </div>
+                          <% end %>
+                        </div>
+                      <% end %>
+                      
+                      <% @search_results[:results].each do |model_name, items| %>
+                        <% next if items.empty? %>
+                        <div class="mb-4">
+                          <h3 class="text-sm font-semibold flex items-center text-gray-700 mb-2">
+                            <svg class="h-4 w-4 mr-1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                              <path fill-rule="evenodd" d="M2 5a2 2 0 012-2h12a2 2 0 012 2v10a2 2 0 01-2 2H4a2 2 0 01-2-2V5zm3.293 1.293a1 1 0 011.414 0l3 3a1 1 0 010 1.414l-3 3a1 1 0 01-1.414-1.414L7.586 10 5.293 7.707a1 1 0 010-1.414zM11 12a1 1 0 100 2h3a1 1 0 100-2h-3z" clip-rule="evenodd" />
+                            </svg>
+                            <%= model_name.titleize.pluralize %> (<%= items.count %>)
+                          </h3>
+                          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <% items.first(4).each do |item| %>
+                              <%= render partial: "search/result_card", locals: { item: item } %>
+                            <% end %>
+                            
+                            <% if items.count > 4 %>
+                              <div class="border border-gray-200 border-dashed rounded-lg p-3 bg-white flex items-center justify-center">
+                                <%= link_to search_path(params.permit!.merge(model_type: model_name)), class: "text-sm text-indigo-600 hover:text-indigo-800 flex items-center" do %>
+                                  See <%= items.count - 4 %> more <%= model_name.titleize.pluralize %>
+                                  <svg class="h-4 w-4 ml-1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                                    <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd" />
+                                  </svg>
+                                <% end %>
+                              </div>
+                            <% end %>
+                          </div>
+                        </div>
+                      <% end %>
+                    </div>
+                  <% else %>
+                    <div class="bg-gray-50 rounded-lg p-6 text-center">
+                      <svg class="mx-auto h-12 w-12 text-gray-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                      </svg>
+                      <h3 class="mt-2 text-sm font-medium text-gray-900">No results found</h3>
+                      <p class="mt-1 text-sm text-gray-500">Try adjusting your search terms or filters.</p>
+                    </div>
+                  <% end %>
+                </div>
+              </div>
+            </div>
+          </div>
+        <% else %>
+          <div class="bg-white rounded-xl p-6 shadow-md mb-8">
+            <div class="flex items-start">
+              <div class="flex-shrink-0">
+                <div class="w-10 h-10 rounded-full bg-gradient-to-r from-purple-600 to-indigo-600 flex items-center justify-center">
+                  <svg class="h-6 w-6 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+                  </svg>
+                </div>
+              </div>
+              <div class="ml-4 flex-1">
+                <div class="text-sm font-medium text-gray-900">Search Assistant</div>
+                <div class="mt-1 text-sm text-gray-700 space-y-4">
+                  <p>Hello! I can help you find information or you can upload files. What would you like to do today?</p>
+                  
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4">
+                    <div class="border border-indigo-200 rounded-lg p-4 bg-indigo-50 hover:bg-indigo-100 transition cursor-pointer" onclick="document.querySelector('input[name=term]').value='recent documents'; document.querySelector('form.search-form').submit();">
+                      <h3 class="font-medium text-indigo-800">Find recent documents</h3>
+                      <p class="text-xs text-indigo-700 mt-1">View the latest documents added to your knowledge base</p>
+                    </div>
+                    
+                    <div class="border border-purple-200 rounded-lg p-4 bg-purple-50 hover:bg-purple-100 transition cursor-pointer" onclick="document.querySelector('input[name=term]').value='my projects'; document.querySelector('form.search-form').submit();">
+                      <h3 class="font-medium text-purple-800">Find my projects</h3>
+                      <p class="text-xs text-purple-700 mt-1">View all projects you are participating in</p>
+                    </div>
+                    
+                    <div class="border border-green-200 rounded-lg p-4 bg-green-50 hover:bg-green-100 transition cursor-pointer" onclick="document.getElementById('file-upload').click();">
+                      <h3 class="font-medium text-green-800">Upload a file</h3>
+                      <p class="text-xs text-green-700 mt-1">Add documents to your knowledge base</p>
+                    </div>
+                    
+                    <div class="border border-blue-200 rounded-lg p-4 bg-blue-50 hover:bg-blue-100 transition cursor-pointer" onclick="document.getElementById('settings-toggle').click();">
+                      <h3 class="font-medium text-blue-800">Advanced search</h3>
+                      <p class="text-xs text-blue-700 mt-1">Filter by date, type, and more</p>
+                    </div>
+                  </div>
+                  
+                  <div class="mt-6 bg-gray-50 rounded-lg p-4">
+                    <h3 class="text-sm font-medium text-gray-700 mb-2">Popular searches</h3>
+                    <div class="flex flex-wrap gap-2">
+                      <% ["project status", "recent uploads", "meeting notes", "team members", "quarterly reports"].each do |suggestion| %>
+                        <button type="button" 
+                                class="px-3 py-1 bg-white border border-gray-300 rounded-full text-xs text-gray-700 hover:bg-gray-100"
+                                onclick="document.querySelector('input[name=term]').value='<%= suggestion %>'; document.querySelector('form.search-form').submit();">
+                          <%= suggestion %>
+                        </button>
+                      <% end %>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        <% end %>
+      </div>
+      
+      <!-- Chat-like search bar fixed at bottom -->
+      <%= form_with url: search_path, method: :get, class: "search-form sticky bottom-0 bg-white border-t border-gray-200 py-4 px-4 shadow-lg", data: { turbo_frame: "search_results", turbo_action: "advance", controller: "search-filters" } do |f| %>
+        <div class="relative flex items-center max-w-3xl mx-auto">
           <div class="flex-grow relative">
             <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
               <svg class="h-5 w-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
@@ -16,8 +191,8 @@
               </svg>
             </div>
             <%= f.text_field :term, value: params[:term], placeholder: "Search for anything or ask a question...",
-                           class: "block w-full pl-10 pr-20 py-4 border border-gray-300 rounded-full text-gray-900 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 shadow-sm",
-                           data: { controller: "autocomplete", action: "input->autocomplete#search keydown->search-filters#handleKeydown" } %>
+                           class: "block w-full pl-10 pr-20 py-3 border border-gray-300 rounded-full text-gray-900 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 shadow-sm",
+                           data: { controller: "autocomplete", search_filters_target: "searchInput", action: "input->autocomplete#search keydown->search-filters#handleKeydown" } %>
             <div class="absolute inset-y-0 right-0 flex items-center pr-3">
               <label for="file-upload" class="cursor-pointer text-gray-500 hover:text-indigo-600 mr-3" title="Upload file">
                 <svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
@@ -25,7 +200,7 @@
                 </svg>
                 <input id="file-upload" name="file" type="file" class="sr-only" multiple>
               </label>
-              <button id="settings-toggle" type="button" class="text-gray-500 hover:text-indigo-600 mr-3" title="Search settings" data-action="click->search-filters#toggleFilters">
+              <button id="settings-toggle" type="button" class="text-gray-500 hover:text-indigo-600 mr-3" title="Search settings" data-action="click->search-filters#toggleFilters" aria-expanded="false" aria-controls="settings-panel">
                 <svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
                   <path fill-rule="evenodd" d="M11.49 3.17c-.38-1.56-2.6-1.56-2.98 0a1.532 1.532 0 01-2.286.948c-1.372-.836-2.942.734-2.106 2.106.54.886.061 2.042-.947 2.287-1.561.379-1.561 2.6 0 2.978a1.532 1.532 0 01.947 2.287c-.836 1.372.734 2.942 2.106 2.106a1.532 1.532 0 012.287.947c.379 1.561 2.6 1.561 2.978 0a1.533 1.533 0 012.287-.947c1.372.836 2.942-.734 2.106-2.106a1.533 1.533 0 01.947-2.287c1.561-.379 1.561-2.6 0-2.978a1.532 1.532 0 01-.947-2.287c.836-1.372-.734-2.942-2.106-2.106a1.532 1.532 0 01-2.287-.947zM10 13a3 3 0 100-6 3 3 0 000 6z" clip-rule="evenodd" />
                 </svg>
@@ -47,7 +222,7 @@
         </div>
         
         <!-- Enhanced settings panel -->
-        <div id="settings-panel" class="hidden mt-4 bg-white shadow-lg rounded-lg p-4 border border-gray-200 absolute w-full z-10" data-search-filters-target="panel">
+        <div id="settings-panel" class="hidden mt-4 bg-white shadow-lg rounded-lg p-4 border border-gray-200 absolute bottom-20 left-0 right-0 z-10" data-search-filters-target="panel" aria-hidden="true">
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <!-- Content Type Filter -->
             <div class="filter-group">
@@ -173,8 +348,59 @@
       </div>
     </div>
 
-    <!-- Results -->
-    <div id="search_results" class="mt-8">
+    <!-- Autocomplete results dropdown -->
+    <div data-autocomplete-target="results" class="hidden absolute bottom-20 left-0 right-0 bg-white rounded-lg shadow-lg border border-gray-200 max-h-96 overflow-y-auto z-20"></div>
+  </div>
+</div>
+
+<!-- File drop zone overlay -->
+<div id="file-drop-overlay" 
+     class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center"
+     data-file-upload-target="dropzone">
+  <div class="bg-white border-4 border-dashed border-indigo-300 rounded-lg max-w-2xl w-full p-12 text-center">
+    <svg class="mx-auto h-16 w-16 text-indigo-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M9 19l3-3m0 0l3 3m-3-3v12" />
+    </svg>
+    <h3 class="mt-4 text-xl font-medium text-gray-900">Drop files to upload</h3>
+    <p class="mt-2 text-gray-600">Drop your files here to upload them to your knowledge base</p>
+  </div>
+</div>
+
+<!-- File Upload Queue -->
+<div id="file-upload-queue" 
+     class="hidden fixed bottom-20 left-0 right-0 mx-auto max-w-3xl bg-white shadow-lg rounded-lg p-4 border border-gray-200 z-30"
+     data-file-upload-target="uploadQueue">
+  <h3 class="text-lg font-medium text-gray-900 mb-3">Files to Upload</h3>
+  <div id="upload-items" class="space-y-3" data-file-upload-target="fileList">
+    <!-- File items will be added here dynamically -->
+  </div>
+  <div class="flex justify-between mt-4 pt-3 border-t border-gray-100">
+    <span class="text-sm text-gray-500" data-file-upload-target="uploadCount">0 files selected</span>
+    <div class="flex space-x-3">
+      <button type="button" 
+              class="px-3 py-1 text-sm text-gray-600 hover:text-gray-800"
+              data-action="file-upload#cancelUpload">
+        Cancel
+      </button>
+      <button type="button" 
+              id="process-upload" 
+              class="px-3 py-1 text-sm bg-indigo-600 text-white rounded hover:bg-indigo-700"
+              data-action="file-upload#processUpload">
+        Upload Files
+      </button>
+    </div>
+  </div>
+</div>
+
+<div data-controller="file-upload">
+  <input id="file-upload" 
+         name="file" 
+         type="file" 
+         class="sr-only" 
+         multiple
+         data-file-upload-target="fileInput"
+         data-action="change->file-upload#handleFileInputChange">
+</div>
       <% if params[:term].present? %>
         <div class="bg-gray-50 rounded-xl p-6 mb-8">
           <div class="flex items-start">

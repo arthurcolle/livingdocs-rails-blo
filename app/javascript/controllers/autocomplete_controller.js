@@ -175,6 +175,13 @@ export default class extends Controller {
     this.resultsTarget.classList.remove('hidden')
     this.visible = true
     
+    // Position the results dropdown properly
+    const searchForm = document.querySelector('.search-form')
+    if (searchForm) {
+      const formRect = searchForm.getBoundingClientRect()
+      this.resultsTarget.style.width = `${formRect.width}px`
+    }
+    
     // Add click outside listener
     setTimeout(() => {
       document.addEventListener('click', this.handleClickOutside)

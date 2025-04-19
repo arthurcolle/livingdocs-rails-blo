@@ -33,6 +33,16 @@ export default class extends Controller {
     // Update ARIA attributes
     this.panelTarget.setAttribute('aria-hidden', !isHidden)
     event.currentTarget.setAttribute('aria-expanded', isHidden)
+    
+    // Position the panel properly
+    if (!isHidden) return
+    
+    const searchForm = document.querySelector('.search-form')
+    if (searchForm) {
+      const formRect = searchForm.getBoundingClientRect()
+      this.panelTarget.style.width = `${formRect.width}px`
+      this.panelTarget.style.left = `${formRect.left}px`
+    }
   }
   
   handleOutsideClick(event) {
