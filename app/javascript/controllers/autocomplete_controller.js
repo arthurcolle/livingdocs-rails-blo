@@ -190,10 +190,7 @@ export default class extends Controller {
     document.removeEventListener('click', this.handleClickOutside)
     clearTimeout(this.debounceTimer)
   }
-}import { Controller } from "@hotwired/stimulus"
-
-/**
- * Autocomplete Controller
+}
  * 
  * Handles search input autocomplete functionality
  */

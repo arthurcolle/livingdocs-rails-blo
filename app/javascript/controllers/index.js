@@ -4,7 +4,8 @@ import AutocompleteController from "./autocomplete_controller"
 application.register("autocomplete", AutocompleteController)
 
 import SearchFiltersController from "./search_filters_controller"
-application.register("search-filters", SearchFiltersController)import { application } from "./application"
+application.register("search-filters", SearchFiltersController)
+
 import { registerControllers } from "stimulus-vite-helpers"
 
 // Register all controllers automatically
