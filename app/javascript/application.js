@@ -3,6 +3,8 @@
 //= require react_ujs
 //= require components
 
+import "@hotwired/turbo-rails";
+
 // Import React components
 import React from 'react';
 import ReactDOM from 'react-dom';
@@ -14,3 +16,5 @@ window.ReactDOM = ReactDOM;
 window.Components = {
   ChatbotUI
 };
+
+import "../controllers";
