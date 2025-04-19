@@ -52,3 +52,8 @@ class ApplicationController < ActionController::Base
       end
   end
 end
+class ApplicationController < ActionController::Base
+  include BrowserHelper
+  
+  # Other code...
+end

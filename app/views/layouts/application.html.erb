@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" class="<%= cookies[:theme] || (browser.prefer_dark_mode? ? 'dark' : 'light') %>">
+<html lang="en" class="<%= cookies[:theme] || (prefer_dark_mode? ? 'dark' : 'light') %>">
   <head>
     <title><%= content_for(:title) || "Blo" %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
