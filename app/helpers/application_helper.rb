@@ -1,4 +1,6 @@
 module ApplicationHelper
+  include BrowserHelper
+  
   # Check if current user has admin access (either Admin User or User with admin flag)
   def admin_access?
     admin_user_signed_in? || (user_signed_in? && current_user.admin?)
