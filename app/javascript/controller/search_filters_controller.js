@@ -1,42 +1,64 @@
 import { Controller } from "@hotwired/stimulus"
 
+/**
+ * Search Filters Controller
+ * 
+ * Handles search filter panel toggling and voice search functionality
+ */
 export default class extends Controller {
-  static targets = ["panel"]
+  static targets = ["panel", "voiceButton", "searchInput"]
   
   connect() {
-    // Close panel when clicking outside
-    document.addEventListener('click', this.handleOutsideClick.bind(this))
+    // Use a bound method reference to avoid memory leaks
+    this.boundHandleOutsideClick = this.handleOutsideClick.bind(this)
+    document.addEventListener('click', this.boundHandleOutsideClick)
     
     // Initialize voice recognition if available
     this.initVoiceRecognition()
   }
   
   disconnect() {
-    document.removeEventListener('click', this.handleOutsideClick.bind(this))
+    // Clean up event listeners to prevent memory leaks
+    document.removeEventListener('click', this.boundHandleOutsideClick)
   }
   
   toggleFilters(event) {
     event.preventDefault()
+    
+    const isHidden = this.panelTarget.classList.contains('hidden')
+    
+    // Toggle visibility
     this.panelTarget.classList.toggle('hidden')
+    
+    // Update ARIA attributes
+    this.panelTarget.setAttribute('aria-hidden', !isHidden)
+    event.currentTarget.setAttribute('aria-expanded', isHidden)
   }
   
   handleOutsideClick(event) {
-    const settingsToggle = document.getElementById('settings-toggle')
+    // Get the toggle button by its data attribute instead of ID
+    const settingsToggle = document.querySelector('[data-action*="search-filters#toggleFilters"]')
     
-    if (this.panelTarget && !this.panelTarget.classList.contains('hidden') && 
+    if (this.hasPanelTarget && 
+        !this.panelTarget.classList.contains('hidden') && 
         !this.panelTarget.contains(event.target) && 
-        settingsToggle && !settingsToggle.contains(event.target)) {
+        settingsToggle && 
+        !settingsToggle.contains(event.target)) {
       this.panelTarget.classList.add('hidden')
+      this.panelTarget.setAttribute('aria-hidden', true)
+      settingsToggle.setAttribute('aria-expanded', false)
     }
   }
   
   updateFilters(event) {
-    // Auto-submit form when filters change
-    if (event.target.value !== "") {
-      setTimeout(() => {
-        event.target.form.requestSubmit()
-      }, 300)
+    // Auto-submit form when filters change, with debounce
+    if (this.submitTimeout) {
+      clearTimeout(this.submitTimeout)
     }
+    
+    this.submitTimeout = setTimeout(() => {
+      event.target.form.requestSubmit()
+    }, 300)
   }
   
   removeFilter(event) {
@@ -58,48 +80,45 @@ export default class extends Controller {
   }
   
   initVoiceRecognition() {
-    const voiceButton = document.getElementById('voice-search')
-    if (!voiceButton) return
+    if (!this.hasVoiceButtonTarget) return
     
     // Check if browser supports speech recognition
     if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
       const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition
-      const recognition = new SpeechRecognition()
+      this.recognition = new SpeechRecognition()
       
-      recognition.continuous = false
-      recognition.interimResults = false
+      this.recognition.continuous = false
+      this.recognition.interimResults = false
       
-      voiceButton.addEventListener('click', () => {
-        // Visual feedback that recording is starting
-        voiceButton.classList.add('text-red-500')
-        voiceButton.classList.add('animate-pulse')
-        
-        recognition.start()
-      })
+      this.voiceButtonTarget.addEventListener('click', this.startVoiceRecognition.bind(this))
       
-      recognition.onresult = (event) => {
-        const transcript = event.results[0][0].transcript
-        const searchInput = document.querySelector('input[name=term]')
-        if (searchInput) {
-          searchInput.value = transcript
-          searchInput.form.requestSubmit()
-        }
-      }
-      
-      recognition.onend = () => {
-        // Remove visual feedback
-        voiceButton.classList.remove('text-red-500')
-        voiceButton.classList.remove('animate-pulse')
-      }
-      
-      recognition.onerror = () => {
-        // Remove visual feedback
-        voiceButton.classList.remove('text-red-500')
-        voiceButton.classList.remove('animate-pulse')
-      }
+      this.recognition.onresult = this.handleVoiceResult.bind(this)
+      this.recognition.onend = this.endVoiceRecognition.bind(this)
+      this.recognition.onerror = this.endVoiceRecognition.bind(this)
     } else {
       // Hide the button if speech recognition is not supported
-      voiceButton.style.display = 'none'
+      this.voiceButtonTarget.classList.add('hidden')
+    }
+  }
+  
+  startVoiceRecognition() {
+    // Visual feedback that recording is starting
+    this.voiceButtonTarget.classList.add('text-red-500', 'animate-pulse')
+    this.recognition.start()
+  }
+  
+  handleVoiceResult(event) {
+    const transcript = event.results[0][0].transcript
+    if (this.hasSearchInputTarget) {
+      this.searchInputTarget.value = transcript
+      this.searchInputTarget.form.requestSubmit()
+    }
+  }
+  
+  endVoiceRecognition() {
+    // Remove visual feedback
+    if (this.hasVoiceButtonTarget) {
+      this.voiceButtonTarget.classList.remove('text-red-500', 'animate-pulse')
     }
   }
 }

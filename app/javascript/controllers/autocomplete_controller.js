@@ -190,4 +190,132 @@ export default class extends Controller {
     document.removeEventListener('click', this.handleClickOutside)
     clearTimeout(this.debounceTimer)
   }
+}import { Controller } from "@hotwired/stimulus"
+
+/**
+ * Autocomplete Controller
+ * 
+ * Handles search input autocomplete functionality
+ */
+export default class extends Controller {
+  static targets = ["results"]
+  
+  connect() {
+    this.resultsVisible = false
+    this.searchTimeout = null
+  }
+  
+  search(event) {
+    const query = event.target.value.trim()
+    
+    // Clear any pending search
+    if (this.searchTimeout) {
+      clearTimeout(this.searchTimeout)
+    }
+    
+    // Hide results if query is empty
+    if (query.length < 2) {
+      this.hideResults()
+      return
+    }
+    
+    // Debounce the search
+    this.searchTimeout = setTimeout(() => {
+      this.fetchResults(query)
+    }, 300)
+  }
+  
+  fetchResults(query) {
+    // In a real app, this would fetch from an API endpoint
+    fetch(`/search/autocomplete?term=${encodeURIComponent(query)}`, {
+      headers: {
+        'Accept': 'application/json',
+        'X-Requested-With': 'XMLHttpRequest'
+      }
+    })
+    .then(response => response.json())
+    .then(data => {
+      this.displayResults(data)
+    })
+    .catch(error => {
+      console.error('Error fetching autocomplete results:', error)
+    })
+  }
+  
+  displayResults(data) {
+    if (!this.hasResultsTarget) return
+    
+    if (data.length === 0) {
+      this.hideResults()
+      return
+    }
+    
+    // Build results HTML
+    const resultsHtml = data.map(item => {
+      return `
+        <a href="${item.url}" class="block p-2 hover:bg-gray-100 dark:hover:bg-gray-700">
+          <div class="text-sm font-medium">${item.title}</div>
+          <div class="text-xs text-gray-500">${item.type}</div>
+        </a>
+      `
+    }).join('')
+    
+    // Update and show results
+    this.resultsTarget.innerHTML = resultsHtml
+    this.showResults()
+  }
+  
+  showResults() {
+    if (!this.hasResultsTarget) return
+    
+    this.resultsTarget.classList.remove('hidden')
+    this.resultsVisible = true
+  }
+  
+  hideResults() {
+    if (!this.hasResultsTarget) return
+    
+    this.resultsTarget.classList.add('hidden')
+    this.resultsVisible = false
+  }
+  
+  handleShortcut(event) {
+    // Handle keyboard shortcuts
+    if (event.key === '/' && (event.ctrlKey || event.metaKey)) {
+      event.preventDefault()
+      event.target.focus()
+    }
+    
+    // Handle escape key to close results
+    if (event.key === 'Escape' && this.resultsVisible) {
+      this.hideResults()
+    }
+    
+    // Handle arrow keys for navigation
+    if (this.resultsVisible && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) {
+      event.preventDefault()
+      this.navigateResults(event.key === 'ArrowDown' ? 1 : -1)
+    }
+  }
+  
+  navigateResults(direction) {
+    if (!this.hasResultsTarget) return
+    
+    const links = this.resultsTarget.querySelectorAll('a')
+    if (links.length === 0) return
+    
+    // Find currently focused item
+    const focused = this.resultsTarget.querySelector('a:focus')
+    let index = Array.from(links).indexOf(focused)
+    
+    // Calculate new index
+    if (index === -1) {
+      index = direction > 0 ? 0 : links.length - 1
+    } else {
+      index = (index + direction + links.length) % links.length
+    }
+    
+    // Focus the new item
+    links[index].focus()
+  }
 }
