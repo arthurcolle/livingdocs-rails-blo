@@ -10,7 +10,7 @@
     <% @posts.each do |post| %>
       <div>
         <%= card_for post, 
-          fields: [:title, :content, :created_at],
+          fields: [:title, :body, :created_at],
           actions: [
             { label: "Show", path: post_path(post), primary: true },
             { label: "Edit", path: edit_post_path(post) },
