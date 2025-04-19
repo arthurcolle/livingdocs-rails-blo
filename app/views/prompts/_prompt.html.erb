@@ -1,0 +1,24 @@
+<div id="<%= dom_id prompt %>" class="p-4 border rounded-2xl shadow-sm bg-background mb-4">
+  <div class="flex justify-between items-start">
+    <div>
+      <h2 class="text-xl font-semibold text-primary"><%= prompt.title %></h2>
+      <p class="text-sm text-muted-foreground">
+        By <%= prompt.user.email %> • <%= prompt.created_at.strftime('%B %d, %Y') %>
+      </p>
+    </div>
+    <button type="button"
+            class="px-3 py-1 text-sm font-medium text-muted-foreground border rounded hover:bg-muted"
+            onclick="(function(btn){ var body = document.getElementById('prompt-body-<%= prompt.id %>'); if(body.classList.contains('hidden')){ body.classList.remove('hidden'); btn.innerText='Hide Prompt'; } else { body.classList.add('hidden'); btn.innerText='Show Prompt'; } })(this)">
+      Show Prompt
+    </button>
+  </div>
+
+  <p class="mt-3 text-muted-foreground"><%= truncate(prompt.body, length: 200) %></p>
+
+  <div id="prompt-body-<%= prompt.id %>" class="mt-3 hidden">
+    <div class="bg-muted p-3 rounded-lg font-mono text-sm whitespace-pre-wrap">
+      <%= prompt.body %>
+    </div>
+    <%= link_to 'View Full Details', prompt, class: 'mt-2 inline-block text-primary hover:underline' %>
+  </div>
+</div>

@@ -1,0 +1,12 @@
+<% content_for :title, "Editing ledger debit" %>
+
+<h1>Editing ledger debit</h1>
+
+<%= render "form", ledger_debit: @ledger_debit %>
+
+<br>
+
+<div>
+  <%= link_to "Show this ledger debit", @ledger_debit %> |
+  <%= link_to "Back to ledger debits", ledger_debits_path %>
+</div>

@@ -1,0 +1,11 @@
+<% content_for :title, "New knowledge base" %>
+
+<h1>New knowledge base</h1>
+
+<%= render "form", knowledge_basis: @knowledge_basis %>
+
+<br>
+
+<div>
+  <%= link_to "Back to knowledge bases", knowledge_bases_path %>
+</div>

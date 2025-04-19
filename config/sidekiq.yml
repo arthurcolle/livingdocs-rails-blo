@@ -1,0 +1,30 @@
+---
+:concurrency: 5
+:queues:
+  - [critical, 3]
+  - [default, 2]
+  - [ai_chat, 1]
+  - [ai_image, 1]
+  - [ai_embedding, 1]
+  - [ai_moderation, 1]
+  - [ai_audio, 1]
+  - [ai_assistant, 1]
+  - [batch, 1]
+  - [notifications, 1]
+:timeout: 30
+:verbose: false
+:pidfile: tmp/pids/sidekiq.pid
+:logfile: log/sidekiq.log
+
+development:
+  :concurrency: 5
+  :verbose: true
+
+test:
+  :concurrency: 1
+  :verbose: false
+
+production:
+  :concurrency: 10
+  :timeout: 60
+  :verbose: false

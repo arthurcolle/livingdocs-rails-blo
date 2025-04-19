@@ -1,0 +1,129 @@
+<h1>Autonomous Agents</h1>
+
+<div class="agents-container">
+  <% if @agents.any? %>
+    <div class="agent-list">
+      <% @agents.each do |agent| %>
+        <div class="agent-card">
+          <div class="agent-header">
+            <h3><%= agent.name %></h3>
+            <span class="agent-status status-<%= agent.status %>"><%= agent.status.titleize %></span>
+          </div>
+          
+          <div class="agent-description">
+            <%= agent.description.present? ? agent.description : 'No description provided' %>
+          </div>
+          
+          <div class="agent-capabilities">
+            <% if agent.capabilities.present? %>
+              <strong>Capabilities:</strong>
+              <ul>
+                <% if agent.capabilities['memory'] %><li>Memory</li><% end %>
+                <% if agent.capabilities['internet_access'] %><li>Internet Access</li><% end %>
+                <% if agent.capabilities['file_access'] %><li>File Access</li><% end %>
+                <% if agent.capabilities['tools'].present? %>
+                  <li>Tools: <%= agent.capabilities['tools'].is_a?(Array) ? agent.capabilities['tools'].join(', ') : agent.capabilities['tools'] %></li>
+                <% end %>
+              </ul>
+            <% end %>
+          </div>
+          
+          <div class="agent-actions">
+            <%= link_to 'View', agent, class: 'btn btn-primary' %>
+            <%= link_to 'Edit', edit_agent_path(agent), class: 'btn btn-secondary' %>
+            <%= link_to 'Delete', agent, method: :delete, data: { confirm: 'Are you sure?' }, class: 'btn btn-danger' %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  <% else %>
+    <div class="no-agents">
+      <p>You don't have any agents yet.</p>
+    </div>
+  <% end %>
+  
+  <div class="agent-actions">
+    <%= link_to 'Create New Agent', new_agent_path, class: 'btn btn-success' %>
+  </div>
+</div>
+
+<style>
+  .agents-container {
+    margin-top: 20px;
+  }
+  
+  .agent-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 20px;
+    margin-bottom: 20px;
+  }
+  
+  .agent-card {
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    padding: 15px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+  }
+  
+  .agent-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  
+  .agent-status {
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 0.8em;
+    font-weight: bold;
+  }
+  
+  .status-idle {
+    background-color: #e0e0e0;
+    color: #333;
+  }
+  
+  .status-running {
+    background-color: #4caf50;
+    color: white;
+  }
+  
+  .status-paused {
+    background-color: #ff9800;
+    color: white;
+  }
+  
+  .status-error {
+    background-color: #f44336;
+    color: white;
+  }
+  
+  .agent-description {
+    margin-bottom: 15px;
+    color: #555;
+  }
+  
+  .agent-capabilities {
+    margin-bottom: 15px;
+  }
+  
+  .agent-capabilities ul {
+    margin-top: 5px;
+    padding-left: 20px;
+  }
+  
+  .agent-actions {
+    display: flex;
+    gap: 10px;
+  }
+  
+  .no-agents {
+    text-align: center;
+    padding: 40px;
+    background-color: #f9f9f9;
+    border-radius: 5px;
+    margin-bottom: 20px;
+  }
+</style>

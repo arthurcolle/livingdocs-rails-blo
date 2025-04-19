@@ -1,0 +1,16 @@
+<p style="color: green"><%= notice %></p>
+
+<% content_for :title, "Article taggings" %>
+
+<h1>Article taggings</h1>
+
+<div id="article_taggings">
+  <% @article_taggings.each do |article_tagging| %>
+    <%= render article_tagging %>
+    <p>
+      <%= link_to "Show this article tagging", article_tagging %>
+    </p>
+  <% end %>
+</div>
+
+<%= link_to "New article tagging", new_article_tagging_path %>

@@ -1,0 +1,282 @@
+<div class="container mx-auto px-4 py-8">
+  <% if notice %>
+    <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded mb-6">
+      <%= notice %>
+    </div>
+  <% end %>
+
+  <div class="flex justify-between items-center mb-8">
+    <h1 class="text-3xl font-bold text-gray-900">Timeline</h1>
+    
+    <div class="flex space-x-4">
+      <div class="relative">
+        <input type="text" id="timeline-search" placeholder="Search events..." class="px-4 py-2 bg-white border border-gray-300 rounded-md leading-5 text-gray-900 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+        <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+          <svg class="h-5 w-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd" />
+          </svg>
+        </div>
+      </div>
+      
+      <div class="relative inline-block text-left">
+        <button type="button" id="filter-dropdown" class="inline-flex justify-center w-full px-4 py-2 bg-white border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500" aria-expanded="true" aria-haspopup="true">
+          <span>Filter</span>
+          <svg class="-mr-1 ml-2 h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
+          </svg>
+        </button>
+        
+        <div id="filter-menu" class="hidden origin-top-right absolute right-0 mt-2 w-56 rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5 focus:outline-none z-10" role="menu" aria-orientation="vertical" aria-labelledby="filter-dropdown">
+          <div class="py-1 border-b border-gray-100">
+            <div class="px-4 py-2">
+              <label for="event-type-filter" class="block text-sm font-medium text-gray-700">Event Type</label>
+              <select id="event-type-filter" class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md">
+                <option value="">All Types</option>
+                <option value="created">Created</option>
+                <option value="updated">Updated</option>
+                <option value="published">Published</option>
+                <option value="milestone">Milestone</option>
+              </select>
+            </div>
+          </div>
+          <div class="py-1">
+            <div class="px-4 py-2">
+              <label for="date-range-filter" class="block text-sm font-medium text-gray-700">Date Range</label>
+              <select id="date-range-filter" class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md">
+                <option value="">All Time</option>
+                <option value="today">Today</option>
+                <option value="week">This Week</option>
+                <option value="month">This Month</option>
+                <option value="year">This Year</option>
+              </select>
+            </div>
+          </div>
+          <div class="py-1 border-t border-gray-100">
+            <button type="button" class="w-full text-left px-4 py-2 text-sm text-indigo-600 hover:bg-gray-100" id="apply-filters">
+              Apply Filters
+            </button>
+            <button type="button" class="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-gray-100" id="clear-filters">
+              Clear Filters
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="relative pl-12">
+    <!-- Vertical timeline line -->
+    <div class="absolute left-6 top-0 bottom-0 w-1 bg-gradient-to-b from-indigo-500 to-blue-500 rounded-full"></div>
+
+    <div id="timeline-events">
+      <% @timeline_events.group_by { |e| e.happened_at.to_date }.each do |date, events| %>
+        <!-- Date header -->
+        <div class="mb-8 date-group" data-date="<%= date.to_s %>">
+          <h2 class="text-xl font-semibold text-gray-800 mb-4 flex items-center">
+            <span class="bg-indigo-100 text-indigo-800 px-2 py-1 rounded-md mr-2">
+              <%= date.strftime("%b %d") %>
+            </span>
+            <%= date.strftime("%Y") %>
+          </h2>
+          <ul class="space-y-8" data-event-container>
+            <% events.each do |event| %>
+              <%= render event %>
+            <% end %>
+          </ul>
+        </div>
+      <% end %>
+    </div>
+  </div>
+
+  <%= link_to new_timeline_event_path, class: "fixed bottom-8 right-8 bg-gradient-to-r from-indigo-600 to-blue-500 hover:from-indigo-700 hover:to-blue-600 text-white rounded-full p-4 shadow-lg flex items-center justify-center transform transition-transform duration-200 hover:scale-110", title: "Add New Event" do %>
+    <span class="sr-only">New Timeline Event</span>
+    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+    </svg>
+  <% end %>
+</div>
+
+<script>
+  // Toggle filter menu
+  document.getElementById('filter-dropdown').addEventListener('click', function() {
+    const menu = document.getElementById('filter-menu');
+    menu.classList.toggle('hidden');
+  });
+
+  // Close filter menu when clicking outside
+  document.addEventListener('click', function(event) {
+    const dropdown = document.getElementById('filter-dropdown');
+    const menu = document.getElementById('filter-menu');
+    
+    if (!dropdown.contains(event.target) && !menu.contains(event.target)) {
+      menu.classList.add('hidden');
+    }
+  });
+  
+  // Search functionality
+  document.getElementById('timeline-search').addEventListener('input', function(e) {
+    const searchTerm = e.target.value.toLowerCase();
+    const eventItems = document.querySelectorAll('[data-event-container] > li');
+    
+    eventItems.forEach(item => {
+      const text = item.textContent.toLowerCase();
+      if (text.includes(searchTerm)) {
+        item.style.display = '';
+        item.closest('.date-group').style.display = '';
+      } else {
+        item.style.display = 'none';
+      }
+    });
+    
+    // Hide date groups with no visible events
+    document.querySelectorAll('.date-group').forEach(group => {
+      const visibleEvents = group.querySelectorAll('[data-event-container] > li[style=""]').length;
+      if (visibleEvents === 0) {
+        group.style.display = 'none';
+      }
+    });
+  });
+  
+  // Apply filters
+  document.getElementById('apply-filters').addEventListener('click', function() {
+    const typeFilter = document.getElementById('event-type-filter').value.toLowerCase();
+    const dateFilter = document.getElementById('date-range-filter').value;
+    
+    const eventItems = document.querySelectorAll('[data-event-container] > li');
+    const now = new Date();
+    const weekStart = new Date(now.getFullYear(), now.getMonth(), now.getDate() - now.getDay());
+    const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+    const yearStart = new Date(now.getFullYear(), 0, 1);
+    
+    eventItems.forEach(item => {
+      let show = true;
+      
+      // Apply type filter
+      if (typeFilter) {
+        const eventType = item.querySelector('[data-event-type]');
+        if (eventType && !eventType.textContent.toLowerCase().includes(typeFilter)) {
+          show = false;
+        }
+      }
+      
+      // Apply date filter
+      if (dateFilter && show) {
+        const dateGroup = item.closest('.date-group');
+        const eventDate = new Date(dateGroup.dataset.date);
+        
+        if (dateFilter === 'today' && eventDate.toDateString() !== now.toDateString()) {
+          show = false;
+        } else if (dateFilter === 'week' && eventDate < weekStart) {
+          show = false;
+        } else if (dateFilter === 'month' && eventDate < monthStart) {
+          show = false;
+        } else if (dateFilter === 'year' && eventDate < yearStart) {
+          show = false;
+        }
+      }
+      
+      item.style.display = show ? '' : 'none';
+    });
+    
+    // Hide date groups with no visible events
+    document.querySelectorAll('.date-group').forEach(group => {
+      const visibleEvents = group.querySelectorAll('[data-event-container] > li[style=""]').length;
+      if (visibleEvents === 0) {
+        group.style.display = 'none';
+      } else {
+        group.style.display = '';
+      }
+    });
+    
+    // Close filter menu
+    document.getElementById('filter-menu').classList.add('hidden');
+  });
+  
+  // Clear filters
+  document.getElementById('clear-filters').addEventListener('click', function() {
+    document.getElementById('timeline-search').value = '';
+    document.getElementById('event-type-filter').value = '';
+    document.getElementById('date-range-filter').value = '';
+    
+    // Show all events
+    document.querySelectorAll('[data-event-container] > li').forEach(item => {
+      item.style.display = '';
+    });
+    
+    // Show all date groups
+    document.querySelectorAll('.date-group').forEach(group => {
+      group.style.display = '';
+    });
+    
+    // Close filter menu
+    document.getElementById('filter-menu').classList.add('hidden');
+  });
+  
+  // Media upload functionality
+  function showMediaUpload(eventId) {
+    document.getElementById(eventId + '_media_upload').classList.remove('hidden');
+  }
+  
+  function hideMediaUpload(eventId) {
+    document.getElementById(eventId + '_media_upload').classList.add('hidden');
+  }
+  
+  // Initialize file upload handlers
+  document.addEventListener('DOMContentLoaded', function() {
+    const fileInputs = document.querySelectorAll('input[type="file"][name="file_upload"]');
+    
+    fileInputs.forEach(input => {
+      input.addEventListener('change', function(e) {
+        if (e.target.files.length > 0) {
+          const file = e.target.files[0];
+          const eventId = e.target.closest('[id$="_media_upload"]').id.replace('_media_upload', '');
+          
+          // Here you would typically upload the file to your server via AJAX
+          console.log('Uploading file:', file.name, 'for event:', eventId);
+          
+          // Show loading state
+          const label = e.target.closest('label');
+          const originalContent = label.innerHTML;
+          label.innerHTML = '<div class="text-center"><div class="loader"></div><p class="mt-2 text-xs text-gray-600">Uploading...</p></div>';
+          
+          // Simulate upload
+          setTimeout(() => {
+            // Reset the input and hide the upload form
+            label.innerHTML = originalContent;
+            e.target.value = '';
+            hideMediaUpload(eventId);
+            
+            // Show success message
+            const event = document.getElementById(eventId);
+            const successAlert = document.createElement('div');
+            successAlert.className = 'absolute top-0 right-0 mt-2 mr-2 px-3 py-1 bg-green-100 text-green-800 text-xs rounded shadow-sm';
+            successAlert.textContent = 'Media uploaded!';
+            event.appendChild(successAlert);
+            
+            setTimeout(() => {
+              event.removeChild(successAlert);
+            }, 3000);
+          }, 1500);
+        }
+      });
+    });
+  });
+</script>
+
+<style>
+  /* Loading animation */
+  .loader {
+    border: 2px solid #f3f3f3;
+    border-radius: 50%;
+    border-top: 2px solid #4f46e5;
+    width: 20px;
+    height: 20px;
+    margin: 0 auto;
+    animation: spin 1s linear infinite;
+  }
+  
+  @keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+</style>

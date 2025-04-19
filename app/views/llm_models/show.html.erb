@@ -1,0 +1,10 @@
+<p style="color: green"><%= notice %></p>
+
+<%= render @llm_model %>
+
+<div>
+  <%= link_to "Edit this llm model", edit_llm_model_path(@llm_model) %> |
+  <%= link_to "Back to llm models", llm_models_path %>
+
+  <%= button_to "Destroy this llm model", @llm_model, method: :delete %>
+</div>

@@ -1,0 +1,501 @@
+<div class="task-details">
+  <div class="task-header">
+    <h1>Task Details</h1>
+    <span class="task-status status-<%= @task.status %>"><%= @task.status.titleize %></span>
+  </div>
+  
+  <div class="task-info">
+    <div class="task-card">
+      <div class="task-card-header">
+        <h3><%= @task.name.titleize %> Task</h3>
+        <div class="task-meta">
+          <span>Created: <%= @task.created_at.strftime('%b %d, %Y %H:%M:%S') %></span>
+          <% if @task.status == 'completed' || @task.status == 'failed' %>
+            <span>Completed: <%= @task.updated_at.strftime('%b %d, %Y %H:%M:%S') %></span>
+            <span>Duration: <%= distance_of_time_in_words(@task.created_at, @task.updated_at) %></span>
+          <% end %>
+        </div>
+      </div>
+      
+      <div class="task-content">
+        <div class="task-section">
+          <h4>Input</h4>
+          <div class="code-block">
+            <pre><code><%= JSON.pretty_generate(@task.input || {}) %></code></pre>
+          </div>
+        </div>
+        
+        <div class="task-section">
+          <h4>Output</h4>
+          <% if @task.status == 'completed' || @task.status == 'failed' %>
+            <% if @task.available_output_types.any? { |type| @task.send(type).present? } %>
+              <div class="structured-output-tabs">
+                <div class="tabs">
+                  <% @task.available_output_types.each do |type| %>
+                    <% if @task.send(type).present? %>
+                      <button class="tab-button" data-tab="<%= type %>"><%= type.to_s.titleize %></button>
+                    <% end %>
+                  <% end %>
+                  <button class="tab-button" data-tab="raw">Raw JSON</button>
+                </div>
+                
+                <div class="tab-content">
+                  <% @task.available_output_types.each do |type| %>
+                    <% if @task.send(type).present? %>
+                      <div class="tab-pane" id="<%= type %>-tab">
+                        <% case type %>
+                        <% when :summary %>
+                          <div class="summary-output">
+                            <h4><%= @task.summary['title'] %></h4>
+                            <div class="summary-content">
+                              <%= simple_format(@task.summary['content']) %>
+                            </div>
+                            <% if @task.summary['keywords'].present? %>
+                              <div class="keywords">
+                                <strong>Keywords:</strong> 
+                                <% @task.summary['keywords'].each do |keyword| %>
+                                  <span class="keyword-tag"><%= keyword %></span>
+                                <% end %>
+                              </div>
+                            <% end %>
+                          </div>
+                        <% when :analysis %>
+                          <div class="analysis-output">
+                            <div class="sentiment-section">
+                              <h4>Sentiment</h4>
+                              <div class="sentiment-meter <%= @task.analysis['sentiment'] %>">
+                                <span class="sentiment-label"><%= @task.analysis['sentiment'].titleize %></span>
+                                <span class="sentiment-score"><%= @task.analysis['score'] %></span>
+                              </div>
+                            </div>
+                            
+                            <% if @task.analysis['entities'].present? %>
+                              <div class="entities-section">
+                                <h4>Entities</h4>
+                                <ul class="entities-list">
+                                  <% @task.analysis['entities'].each do |entity| %>
+                                    <li class="entity entity-<%= entity['type'] %>">
+                                      <span class="entity-name"><%= entity['name'] %></span>
+                                      <span class="entity-type"><%= entity['type'].titleize %></span>
+                                    </li>
+                                  <% end %>
+                                </ul>
+                              </div>
+                            <% end %>
+                            
+                            <% if @task.analysis['raw_analysis'].present? %>
+                              <div class="raw-analysis">
+                                <h4>Analysis Details</h4>
+                                <%= simple_format(@task.analysis['raw_analysis']) %>
+                              </div>
+                            <% end %>
+                          </div>
+                        <% when :error %>
+                          <div class="error-output">
+                            <div class="error-message">
+                              <h4>Error: <%= @task.error['code'] || 'Task Failed' %></h4>
+                              <p><%= @task.error['message'] %></p>
+                            </div>
+                            
+                            <% if @task.error['stack_trace'].present? %>
+                              <div class="stack-trace">
+                                <h4>Stack Trace</h4>
+                                <ul>
+                                  <% @task.error['stack_trace'].each do |line| %>
+                                    <li><%= line %></li>
+                                  <% end %>
+                                </ul>
+                              </div>
+                            <% end %>
+                          </div>
+                        <% else %>
+                          <div class="code-block">
+                            <pre><code><%= JSON.pretty_generate(@task.send(type)) rescue @task.send(type).to_s %></code></pre>
+                          </div>
+                        <% end %>
+                      </div>
+                    <% end %>
+                  <% end %>
+                  
+                  <div class="tab-pane" id="raw-tab">
+                    <div class="code-block">
+                      <pre><code><%= JSON.pretty_generate(JSON.parse(@task.output)) rescue @task.output %></code></pre>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            <% else %>
+              <div class="code-block">
+                <pre><code><%= JSON.pretty_generate(JSON.parse(@task.output)) rescue @task.output %></code></pre>
+              </div>
+            <% end %>
+            
+            <% if @task.output && @task.error.nil? && JSON.parse(@task.output)['content'] rescue false %>
+              <div class="result-content">
+                <h5>Content:</h5>
+                <div class="formatted-content">
+                  <%= simple_format(JSON.parse(@task.output)['content']) %>
+                </div>
+              </div>
+            <% end %>
+            
+            <% if @task.error.nil? && @task.output && (JSON.parse(@task.output)['error'] rescue false) %>
+              <div class="error-message">
+                <h5>Error:</h5>
+                <div class="error-content">
+                  <%= JSON.parse(@task.output)['error'] %>
+                </div>
+              </div>
+            <% end %>
+          <% elsif @task.status == 'running' %>
+            <div class="task-running">
+              <div class="spinner"></div>
+              <p>Task is currently running...</p>
+            </div>
+          <% else %>
+            <div class="task-pending">
+              <p>Task is queued and waiting to be processed.</p>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <div class="task-actions">
+    <% if @task.status == 'completed' %>
+      <%= link_to 'Run Again', agent_tasks_path(@agent, agent_task: { name: @task.name, input: @task.input }), method: :post, class: 'btn btn-primary' %>
+    <% end %>
+    
+    <%= link_to 'Back to Agent', @agent, class: 'btn btn-outline-secondary' %>
+    <%= link_to 'All Tasks', agent_tasks_path(@agent), class: 'btn btn-outline-secondary' %>
+    
+    <% if @task.status != 'running' %>
+      <%= link_to 'Delete Task', agent_task_path(@agent, @task), method: :delete, data: { confirm: 'Are you sure?' }, class: 'btn btn-outline-danger' %>
+    <% end %>
+  </div>
+</div>
+
+<style>
+  .task-details {
+    margin-top: 20px;
+  }
+  
+  .task-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+  
+  .task-status {
+    padding: 6px 12px;
+    border-radius: 4px;
+    font-size: 0.9em;
+    font-weight: bold;
+  }
+  
+  .status-pending {
+    background-color: #e0e0e0;
+    color: #333;
+  }
+  
+  .status-running {
+    background-color: #2196f3;
+    color: white;
+  }
+  
+  .status-completed {
+    background-color: #4caf50;
+    color: white;
+  }
+  
+  .status-failed {
+    background-color: #f44336;
+    color: white;
+  }
+  
+  .task-card {
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+  
+  .task-card-header {
+    background-color: #f5f5f5;
+    padding: 15px;
+    border-bottom: 1px solid #ddd;
+  }
+  
+  .task-card-header h3 {
+    margin: 0 0 10px 0;
+  }
+  
+  .task-meta {
+    display: flex;
+    gap: 15px;
+    color: #666;
+    font-size: 0.9em;
+  }
+  
+  .task-content {
+    padding: 20px;
+  }
+  
+  .task-section {
+    margin-bottom: 25px;
+  }
+  
+  .task-section h4 {
+    margin-bottom: 10px;
+    padding-bottom: 5px;
+    border-bottom: 1px solid #eee;
+  }
+  
+  .code-block {
+    background-color: #f8f8f8;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    overflow: auto;
+  }
+  
+  .code-block pre {
+    margin: 0;
+    padding: 15px;
+    white-space: pre-wrap;
+  }
+  
+  .result-content, .error-message {
+    margin-top: 20px;
+    padding: 15px;
+    border-radius: 4px;
+  }
+  
+  .result-content {
+    background-color: #f0f8ff;
+    border: 1px solid #b8daff;
+  }
+  
+  .error-message {
+    background-color: #fff5f5;
+    border: 1px solid #ffcccc;
+  }
+  
+  .error-content {
+    color: #d32f2f;
+  }
+  
+  .task-running {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 30px;
+    background-color: #f0f8ff;
+    border-radius: 4px;
+  }
+  
+  .spinner {
+    border: 4px solid rgba(0, 0, 0, 0.1);
+    border-radius: 50%;
+    border-top: 4px solid #2196f3;
+    width: 40px;
+    height: 40px;
+    animation: spin 1s linear infinite;
+    margin-bottom: 15px;
+  }
+  
+  @keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+  
+  .task-pending {
+    padding: 20px;
+    background-color: #f8f8f8;
+    border-radius: 4px;
+    text-align: center;
+    color: #666;
+  }
+  
+  .task-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+  }
+  
+  /* Structured output tabs */
+  .structured-output-tabs {
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+  
+  .tabs {
+    display: flex;
+    background-color: #f0f0f0;
+    border-bottom: 1px solid #ddd;
+    overflow-x: auto;
+  }
+  
+  .tab-button {
+    padding: 10px 15px;
+    border: none;
+    background: none;
+    cursor: pointer;
+    font-weight: 500;
+    color: #555;
+    white-space: nowrap;
+  }
+  
+  .tab-button:hover {
+    background-color: #e0e0e0;
+  }
+  
+  .tab-button.active {
+    background-color: white;
+    border-bottom: 2px solid #2196f3;
+    color: #2196f3;
+  }
+  
+  .tab-content {
+    padding: 15px;
+    background-color: white;
+  }
+  
+  .tab-pane {
+    display: none;
+  }
+  
+  .tab-pane.active {
+    display: block;
+  }
+  
+  /* Specific styling for summary output */
+  .summary-output {
+    padding: 10px;
+  }
+  
+  .summary-content {
+    margin: 15px 0;
+    line-height: 1.5;
+  }
+  
+  .keywords {
+    margin-top: 15px;
+  }
+  
+  .keyword-tag {
+    display: inline-block;
+    padding: 4px 8px;
+    margin-right: 5px;
+    margin-bottom: 5px;
+    background-color: #e0f7fa;
+    border-radius: 15px;
+    font-size: 12px;
+  }
+  
+  /* Specific styling for analysis output */
+  .analysis-output {
+    padding: 10px;
+  }
+  
+  .sentiment-meter {
+    padding: 10px 15px;
+    border-radius: 4px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 10px 0;
+  }
+  
+  .sentiment-meter.positive {
+    background-color: #e8f5e9;
+    color: #2e7d32;
+  }
+  
+  .sentiment-meter.neutral {
+    background-color: #f5f5f5;
+    color: #616161;
+  }
+  
+  .sentiment-meter.negative {
+    background-color: #ffebee;
+    color: #c62828;
+  }
+  
+  .entities-list {
+    list-style: none;
+    padding: 0;
+    margin: 10px 0;
+  }
+  
+  .entity {
+    padding: 8px 12px;
+    margin-bottom: 8px;
+    border-radius: 4px;
+    display: flex;
+    justify-content: space-between;
+  }
+  
+  .entity-person {
+    background-color: #e8f5e9;
+  }
+  
+  .entity-location {
+    background-color: #e0f7fa;
+  }
+  
+  .entity-organization {
+    background-color: #fff8e1;
+  }
+  
+  .entity-concept {
+    background-color: #f3e5f5;
+  }
+</style>
+
+<script>
+  // Auto-refresh the page if the task is running
+  document.addEventListener('DOMContentLoaded', function() {
+    const taskStatus = '<%= @task.status %>';
+    
+    if (taskStatus === 'running' || taskStatus === 'pending') {
+      setTimeout(function() {
+        location.reload();
+      }, 5000); // Reload every 5 seconds
+    }
+    
+    // Initialize tabs
+    const tabButtons = document.querySelectorAll('.tab-button');
+    const tabPanes = document.querySelectorAll('.tab-pane');
+    
+    // Set the first tab as active by default
+    if (tabButtons.length > 0 && tabPanes.length > 0) {
+      tabButtons[0].classList.add('active');
+      const firstTabId = tabButtons[0].dataset.tab + '-tab';
+      const firstTabPane = document.getElementById(firstTabId);
+      if (firstTabPane) {
+        firstTabPane.classList.add('active');
+      }
+    }
+    
+    // Add click handlers to tab buttons
+    tabButtons.forEach(button => {
+      button.addEventListener('click', function() {
+        // Remove active class from all buttons and panes
+        tabButtons.forEach(btn => btn.classList.remove('active'));
+        tabPanes.forEach(pane => pane.classList.remove('active'));
+        
+        // Add active class to clicked button and corresponding pane
+        button.classList.add('active');
+        const tabId = button.dataset.tab + '-tab';
+        const tabPane = document.getElementById(tabId);
+        if (tabPane) {
+          tabPane.classList.add('active');
+        }
+      });
+    });
+  });
+</script>

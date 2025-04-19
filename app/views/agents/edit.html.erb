@@ -1,0 +1,28 @@
+<div class="page-header">
+  <h1>Edit Agent: <%= @agent.name %></h1>
+</div>
+
+<div class="agent-form-container">
+  <%= render 'form', agent: @agent %>
+  
+  <div class="form-actions">
+    <%= link_to 'View Agent', @agent, class: 'btn btn-outline-primary' %>
+    <%= link_to 'Back to Agents', agents_path, class: 'btn btn-outline-secondary' %>
+  </div>
+</div>
+
+<style>
+  .page-header {
+    margin-bottom: 30px;
+  }
+  
+  .agent-form-container {
+    max-width: 800px;
+  }
+  
+  .form-actions {
+    margin-top: 20px;
+    display: flex;
+    gap: 10px;
+  }
+</style>

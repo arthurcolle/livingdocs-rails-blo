@@ -1,0 +1,57 @@
+<%= form_with(model: timeline_event) do |form| %>
+  <% if timeline_event.errors.any? %>
+    <div style="color: red">
+      <h2><%= pluralize(timeline_event.errors.count, "error") %> prohibited this timeline_event from being saved:</h2>
+
+      <ul>
+        <% timeline_event.errors.each do |error| %>
+          <li><%= error.full_message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div>
+    <%= form.label :title, style: "display: block" %>
+    <%= form.text_field :title %>
+  </div>
+
+  <div>
+    <%= form.label :description, style: "display: block" %>
+    <%= form.textarea :description %>
+  </div>
+
+  <div>
+    <%= form.label :event_type, style: "display: block" %>
+    <%= form.text_field :event_type %>
+  </div>
+
+  <div>
+    <%= form.label :object_type, style: "display: block" %>
+    <%= form.text_field :object_type %>
+  </div>
+
+  <div>
+    <%= form.label :object_id, style: "display: block" %>
+    <%= form.number_field :object_id %>
+  </div>
+
+  <div>
+    <%= form.label :user_id, style: "display: block" %>
+    <%= form.text_field :user_id %>
+  </div>
+
+  <div>
+    <%= form.label :happened_at, style: "display: block" %>
+    <%= form.datetime_field :happened_at %>
+  </div>
+
+  <div>
+    <%= form.label :metadata, style: "display: block" %>
+    <%= form.textarea :metadata %>
+  </div>
+
+  <div>
+    <%= form.submit %>
+  </div>
+<% end %>

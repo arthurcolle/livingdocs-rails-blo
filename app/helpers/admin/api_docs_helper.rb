@@ -1,0 +1,2 @@
+module Admin::ApiDocsHelper
+end

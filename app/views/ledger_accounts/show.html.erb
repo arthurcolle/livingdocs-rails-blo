@@ -1,0 +1,10 @@
+<p style="color: green"><%= notice %></p>
+
+<%= render @ledger_account %>
+
+<div>
+  <%= link_to "Edit this ledger account", edit_ledger_account_path(@ledger_account) %> |
+  <%= link_to "Back to ledger accounts", ledger_accounts_path %>
+
+  <%= button_to "Destroy this ledger account", @ledger_account, method: :delete %>
+</div>

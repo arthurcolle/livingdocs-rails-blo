@@ -1,0 +1,79 @@
+<div class="page_title">
+  <h2>API Documentation</h2>
+</div>
+
+<div class="panel">
+  <h3>Available API Integrations</h3>
+  <div class="panel_contents">
+    <ul>
+      <li><%= link_to "OpenAI API", admin_api_docs_openai_path %> - Documentation for OpenAI API endpoints</li>
+      <li><%= link_to "Code Changes API", "/admin/api_docs" %> - Documentation for Code Changes API (coming soon)</li>
+    </ul>
+  </div>
+</div>
+
+<div class="panel">
+  <h3>Authentication</h3>
+  <div class="panel_contents">
+    <p>All API requests must include your API token in the Authorization header:</p>
+    
+    <pre>X-API-Key: YOUR_API_TOKEN</pre>
+    
+    <% if @admin_user.api_token.present? %>
+      <p>Your API token: <code><%= @admin_user.api_token %></code></p>
+      <p>
+        <%= link_to "Regenerate Token", regenerate_api_token_admin_admin_user_path(@admin_user), 
+            method: :post, 
+            class: "button",
+            data: { confirm: "Are you sure? This will invalidate your current token." } %>
+      </p>
+    <% else %>
+      <p>You don't have an API token yet.</p>
+      <p>
+        <%= link_to "Generate Token", regenerate_api_token_admin_admin_user_path(@admin_user), 
+            method: :post, 
+            class: "button" %>
+      </p>
+    <% end %>
+  </div>
+</div>
+
+<div class="panel">
+  <h3>Rate Limits</h3>
+  <div class="panel_contents">
+    <p>API requests are subject to rate limiting to ensure fair usage and system stability. The current limits are:</p>
+    
+    <ul>
+      <li>60 requests per minute</li>
+      <li>1000 requests per hour</li>
+      <li>10000 requests per day</li>
+    </ul>
+    
+    <p>If you exceed these limits, you will receive a 429 (Too Many Requests) response.</p>
+  </div>
+</div>
+
+<div class="panel">
+  <h3>Error Responses</h3>
+  <div class="panel_contents">
+    <p>The API uses standard HTTP status codes to indicate the success or failure of requests:</p>
+    
+    <ul>
+      <li><code>200 OK</code> - The request was successful</li>
+      <li><code>400 Bad Request</code> - The request was invalid</li>
+      <li><code>401 Unauthorized</code> - API key is missing or invalid</li>
+      <li><code>403 Forbidden</code> - The API key doesn't have permission to perform the request</li>
+      <li><code>404 Not Found</code> - The requested resource doesn't exist</li>
+      <li><code>429 Too Many Requests</code> - Rate limit exceeded</li>
+      <li><code>500 Internal Server Error</code> - Something went wrong on the server</li>
+    </ul>
+    
+    <p>Error responses include a JSON object with an "error" field containing a message:</p>
+    
+    <pre>
+{
+  "error": "Invalid API key provided"
+}
+    </pre>
+  </div>
+</div>

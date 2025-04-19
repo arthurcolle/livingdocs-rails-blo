@@ -1,0 +1,90 @@
+// Sass variable overrides must be declared before loading up Active Admin's styles.
+//
+// To view the variables that Active Admin provides, take a look at
+// `app/assets/stylesheets/active_admin/mixins/_variables.scss` in the
+// Active Admin source.
+//
+// For example, to change the sidebar width:
+// $sidebar-width: 242px;
+
+// Active Admin's got SASS!
+@import "active_admin/mixins";
+@import "active_admin/base";
+
+// Overriding any non-variable Sass must be done after the fact.
+// For example, to change the default status-tag color:
+//
+//   .status_tag { background: #6090DB; }
+
+// API token styling
+.api_token_container {
+  margin: 10px 0;
+  
+  .token_field {
+    margin-bottom: 10px;
+    
+    .token_text {
+      font-family: monospace;
+      background: #f8f8f8;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 3px;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+    
+    .empty_token_text {
+      color: #999;
+      font-style: italic;
+    }
+  }
+  
+  .token_actions {
+    display: flex;
+    gap: 10px;
+  }
+}
+
+// Code diff styling
+.diff-container {
+  margin-top: 15px;
+  
+  .code-diff {
+    font-family: monospace;
+    background: #f8f8f8;
+    padding: 15px;
+    border: 1px solid #ddd;
+    border-radius: 3px;
+    overflow-x: auto;
+    
+    .diff {
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+    
+    ins {
+      background-color: #d4fcbc;
+      text-decoration: none;
+    }
+    
+    del {
+      background-color: #fbb6c2;
+      text-decoration: line-through;
+    }
+  }
+}
+
+.new-file-container {
+  margin-top: 15px;
+  
+  .code-content {
+    font-family: monospace;
+    background: #f8f8f8;
+    padding: 15px;
+    border: 1px solid #ddd;
+    border-radius: 3px;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+  }
+}

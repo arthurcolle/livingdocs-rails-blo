@@ -1,0 +1,17 @@
+<p style="color: green"><%= notice %></p>
+
+<% content_for :title, 'Prompts' %>
+
+<div class="flex items-center justify-between mb-4">
+  <h1 class="text-2xl font-semibold">Prompts</h1>
+  <%= link_to 'New Prompt', new_prompt_path, class: 'px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700' %>
+</div>
+
+<%= index_table_for(@prompts, columns: [
+  :id,
+  :title,
+  ['Author', ->(p) { p.user.email }],
+  ['Created', ->(p) { p.created_at }]
+]) do |prompt| %>
+  <%= link_to 'Run', run_prompt_path(prompt), class: 'text-purple-600 hover:text-purple-900' %>
+<% end %>

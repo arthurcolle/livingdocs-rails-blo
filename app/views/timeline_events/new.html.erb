@@ -1,0 +1,11 @@
+<% content_for :title, "New timeline event" %>
+
+<h1>New timeline event</h1>
+
+<%= render "form", timeline_event: @timeline_event %>
+
+<br>
+
+<div>
+  <%= link_to "Back to timeline events", timeline_events_path %>
+</div>

@@ -1,0 +1,10 @@
+<p style="color: green"><%= notice %></p>
+
+<%= render @timeline_event %>
+
+<div>
+  <%= link_to "Edit this timeline event", edit_timeline_event_path(@timeline_event) %> |
+  <%= link_to "Back to timeline events", timeline_events_path %>
+
+  <%= button_to "Destroy this timeline event", @timeline_event, method: :delete %>
+</div>

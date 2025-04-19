@@ -1,0 +1,10 @@
+<p style="color: green"><%= notice %></p>
+
+<%= render @article_tagging %>
+
+<div>
+  <%= link_to "Edit this article tagging", edit_article_tagging_path(@article_tagging) %> |
+  <%= link_to "Back to article taggings", article_taggings_path %>
+
+  <%= button_to "Destroy this article tagging", @article_tagging, method: :delete %>
+</div>

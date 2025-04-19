@@ -1,0 +1,12 @@
+<% content_for :title, "Editing llm model" %>
+
+<h1>Editing llm model</h1>
+
+<%= render "form", llm_model: @llm_model %>
+
+<br>
+
+<div>
+  <%= link_to "Show this llm model", @llm_model %> |
+  <%= link_to "Back to llm models", llm_models_path %>
+</div>

@@ -1,0 +1,2 @@
+module ArticleTaggingsHelper
+end

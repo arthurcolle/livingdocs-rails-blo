@@ -1,0 +1,67 @@
+<%= form_with(model: ledger_entry) do |form| %>
+  <% if ledger_entry.errors.any? %>
+    <div style="color: red">
+      <h2><%= pluralize(ledger_entry.errors.count, "error") %> prohibited this ledger_entry from being saved:</h2>
+
+      <ul>
+        <% ledger_entry.errors.each do |error| %>
+          <li><%= error.full_message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div>
+    <%= form.label :entry_type, style: "display: block" %>
+    <%= form.text_field :entry_type %>
+  </div>
+
+  <div>
+    <%= form.label :amount, style: "display: block" %>
+    <%= form.text_field :amount %>
+  </div>
+
+  <div>
+    <%= form.label :entry_date, style: "display: block" %>
+    <%= form.datetime_field :entry_date %>
+  </div>
+
+  <div>
+    <%= form.label :ledger_account_id, style: "display: block" %>
+    <%= form.text_field :ledger_account_id %>
+  </div>
+
+  <div>
+    <%= form.label :description, style: "display: block" %>
+    <%= form.text_field :description %>
+  </div>
+
+  <div>
+    <%= form.label :reference_type, style: "display: block" %>
+    <%= form.text_field :reference_type %>
+  </div>
+
+  <div>
+    <%= form.label :reference_id, style: "display: block" %>
+    <%= form.number_field :reference_id %>
+  </div>
+
+  <div>
+    <%= form.label :processed, style: "display: block" %>
+    <%= form.checkbox :processed %>
+  </div>
+
+  <div>
+    <%= form.label :status, style: "display: block" %>
+    <%= form.text_field :status %>
+  </div>
+
+  <div>
+    <%= form.label :metadata, style: "display: block" %>
+    <%= form.textarea :metadata %>
+  </div>
+
+  <div>
+    <%= form.submit %>
+  </div>
+<% end %>

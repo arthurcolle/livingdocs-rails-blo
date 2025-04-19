@@ -1,0 +1,12 @@
+<% content_for :title, "Editing ledger account" %>
+
+<h1>Editing ledger account</h1>
+
+<%= render "form", ledger_account: @ledger_account %>
+
+<br>
+
+<div>
+  <%= link_to "Show this ledger account", @ledger_account %> |
+  <%= link_to "Back to ledger accounts", ledger_accounts_path %>
+</div>

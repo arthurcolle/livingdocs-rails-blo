@@ -1,0 +1,16 @@
+<p style="color: green"><%= notice %></p>
+
+<% content_for :title, "Llm models" %>
+
+<h1>Llm models</h1>
+
+<div id="llm_models">
+  <% @llm_models.each do |llm_model| %>
+    <%= render llm_model %>
+    <p>
+      <%= link_to "Show this llm model", llm_model %>
+    </p>
+  <% end %>
+</div>
+
+<%= link_to "New llm model", new_llm_model_path %>

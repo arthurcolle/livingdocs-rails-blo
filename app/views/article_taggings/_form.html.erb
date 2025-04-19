@@ -1,0 +1,32 @@
+<%= form_with(model: article_tagging) do |form| %>
+  <% if article_tagging.errors.any? %>
+    <div style="color: red">
+      <h2><%= pluralize(article_tagging.errors.count, "error") %> prohibited this article_tagging from being saved:</h2>
+
+      <ul>
+        <% article_tagging.errors.each do |error| %>
+          <li><%= error.full_message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div>
+    <%= form.label :article_id, style: "display: block" %>
+    <%= form.text_field :article_id %>
+  </div>
+
+  <div>
+    <%= form.label :tag_id, style: "display: block" %>
+    <%= form.text_field :tag_id %>
+  </div>
+
+  <div>
+    <%= form.label :user_id, style: "display: block" %>
+    <%= form.text_field :user_id %>
+  </div>
+
+  <div>
+    <%= form.submit %>
+  </div>
+<% end %>

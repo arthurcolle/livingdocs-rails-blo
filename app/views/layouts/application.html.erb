@@ -22,7 +22,14 @@
     
     <%# Preload critical CSS %>
     <link rel="preload" href="<%= asset_path('application.css') %>" as="style">
-
+    
+    <%# Include Font Awesome for icons %>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" integrity="sha512-1ycn6IcaQQ40/MKBW2W4Rhis/DbILU74C1vSrLJxCq57o941Ym01SwNsOMqvEBFlcgUa6xLiPY/NS5R+E6ztJQ==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    
+    <%# Include JavaScript in head for critical functionality %>
+    <%= javascript_include_tag "application", "data-turbo-track": "reload", defer: true, type: "module" %>
+  </head>
+  
   <body>
     <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:z-50 focus:top-0 focus:left-0 p-2 bg-blue-600 text-white">Skip to content</a>
     <div class="app-container" data-controller="theme-toggle sidebar-nav">
@@ -68,29 +75,19 @@
           <ul class="nav-list">
             <li class="nav-item">
               <%= link_to root_path, class: "nav-link #{current_page?(root_path) ? 'active' : ''}" do %>
-                <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                  <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z" />
-                </svg>
+                <i class="fas fa-home"></i>
                 <span>Dashboard</span>
               <% end %>
             </li>
             
             <!-- Content Management Group -->
-            <li class="nav-group" data-controller="collapsible">
-              <button type="button" 
-                      class="nav-group-header flex items-center w-full text-left" 
-                      aria-expanded="false" 
-                      aria-controls="content-group"
-                      data-action="collapsible#toggle">
-                <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                  <path fill-rule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4zm2 6a1 1 0 011-1h6a1 1 0 110 2H7a1 1 0 01-1-1zm1 3a1 1 0 100 2h6a1 1 0 100-2H7z" clip-rule="evenodd" />
-                </svg>
+            <li class="nav-group">
+              <div class="nav-group-header">
+                <i class="fas fa-file-alt"></i>
                 <span>Content</span>
-                <svg class="h-4 w-4 ml-auto toggle-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                  <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
-                </svg>
-              </button>
-              <ul id="content-group" class="nav-group-items hidden" data-collapsible-target="content">
+                <i class="fas fa-chevron-down toggle-icon"></i>
+              </div>
+              <ul class="nav-group-items">
                 <li class="nav-item">
                   <%= link_to posts_path, class: "nav-link #{controller_name == 'posts' ? 'active' : ''}" do %>
                     <i class="fas fa-newspaper"></i> <span>Posts</span>
@@ -350,6 +347,5 @@
       </div>
     </footer>
     
-    <%= javascript_include_tag "application", "data-turbo-track": "reload", defer: true %>
   </body>
 </html>

@@ -1,0 +1,71 @@
+<div id="<%= dom_id activity_log %>" class="bg-white rounded-lg shadow-sm hover:shadow-md transition-all duration-200 p-4 border-l-4 <%= activity_color(activity_log.action) %>">
+  <div class="flex items-start">
+    <div class="flex-shrink-0">
+      <% if activity_log.actor_type.downcase == 'user' %>
+        <div class="w-10 h-10 rounded-full bg-indigo-100 flex items-center justify-center">
+          <span class="text-indigo-600 font-bold"><%= get_actor_initial(activity_log) %></span>
+        </div>
+      <% else %>
+        <div class="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center">
+          <svg class="w-6 h-6 text-gray-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+          </svg>
+        </div>
+      <% end %>
+    </div>
+    
+    <div class="ml-4 flex-grow">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-medium text-gray-900">
+          <%= format_activity_title(activity_log) %>
+        </h3>
+        <span class="text-sm text-gray-500"><%= time_ago_in_words(activity_log.created_at) %> ago</span>
+      </div>
+      
+      <div class="mt-2 text-sm text-gray-700">
+        <div class="grid grid-cols-2 gap-x-4 gap-y-2">
+          <div>
+            <span class="font-medium text-gray-500">Action:</span>
+            <span class="ml-1"><%= activity_log.action %></span>
+          </div>
+          
+          <div>
+            <span class="font-medium text-gray-500">Actor:</span>
+            <span class="ml-1"><%= activity_log.actor_type %>: <%= format_actor_name(activity_log) %></span>
+          </div>
+          
+          <div>
+            <span class="font-medium text-gray-500">Target:</span>
+            <span class="ml-1"><%= activity_log.target_type %>: <%= format_target_name(activity_log) %></span>
+          </div>
+          
+          <div>
+            <span class="font-medium text-gray-500">Organization:</span>
+            <span class="ml-1"><%= format_organization_name(activity_log) %></span>
+          </div>
+        </div>
+        
+        <% if activity_log.metadata.present? && !activity_log.metadata.empty? %>
+          <div class="mt-3">
+            <details class="text-sm">
+              <summary class="cursor-pointer text-indigo-600 hover:text-indigo-800">
+                View metadata
+              </summary>
+              <div class="mt-2 p-3 bg-gray-50 rounded text-xs overflow-x-auto">
+                <pre class="whitespace-pre-wrap"><%= JSON.pretty_generate(activity_log.metadata) rescue activity_log.metadata.to_s %></pre>
+              </div>
+            </details>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+  
+  <div class="mt-4 flex justify-end space-x-3">
+    <%= link_to "Show details", activity_log, class: "text-sm text-indigo-600 hover:text-indigo-800" %>
+    <% if can_modify_activity_log?(activity_log) %>
+      <%= link_to "Edit", edit_activity_log_path(activity_log), class: "text-sm text-gray-600 hover:text-gray-800" %>
+      <%= button_to "Delete", activity_log, method: :delete, class: "text-sm text-red-600 hover:text-red-800 bg-transparent border-none p-0 cursor-pointer", form: { class: "inline" }, data: { confirm: "Are you sure?" } %>
+    <% end %>
+  </div>
+</div>

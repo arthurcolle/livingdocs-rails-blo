@@ -1,0 +1,16 @@
+#\!/usr/bin/env bash
+
+# Check if foreman is installed
+if \! command -v foreman &> /dev/null; then
+  echo "Foreman is not installed. Installing..."
+  gem install foreman
+fi
+
+# Check if Redis is running
+if \! command -v redis-cli &> /dev/null || \! redis-cli ping &> /dev/null; then
+  echo "Redis is not running. Please start Redis before running the application."
+  exit 1
+fi
+
+# Start the application with Procfile.dev
+foreman start -f Procfile.dev

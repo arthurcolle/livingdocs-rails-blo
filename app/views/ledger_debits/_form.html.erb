@@ -1,0 +1,37 @@
+<%= form_with(model: ledger_debit) do |form| %>
+  <% if ledger_debit.errors.any? %>
+    <div style="color: red">
+      <h2><%= pluralize(ledger_debit.errors.count, "error") %> prohibited this ledger_debit from being saved:</h2>
+
+      <ul>
+        <% ledger_debit.errors.each do |error| %>
+          <li><%= error.full_message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div>
+    <%= form.label :amount, style: "display: block" %>
+    <%= form.text_field :amount %>
+  </div>
+
+  <div>
+    <%= form.label :ledger_account_id, style: "display: block" %>
+    <%= form.text_field :ledger_account_id %>
+  </div>
+
+  <div>
+    <%= form.label :ledger_entry_id, style: "display: block" %>
+    <%= form.text_field :ledger_entry_id %>
+  </div>
+
+  <div>
+    <%= form.label :description, style: "display: block" %>
+    <%= form.text_field :description %>
+  </div>
+
+  <div>
+    <%= form.submit %>
+  </div>
+<% end %>

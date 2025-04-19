@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Animated Heart Icon</title>
+  <style>
+    /* ==== SVG styling ==== */
+    svg {
+      width: 300px;
+      height: 300px;
+      display: block;
+      margin: 2rem auto;
+    }
+
+    /* ==== Pulse Animation ==== */
+    @keyframes pulse {
+      0%   { transform: scale(1); }
+      50%  { transform: scale(1.08); }
+      100% { transform: scale(1); }
+    }
+    #heart-group {
+      transform-origin: 50% 50%;
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    /* ==== Gradient‑Shift Animation ==== */
+    @keyframes shiftGradient {
+      0%   { stop-color: #ff007f; }
+      50%  { stop-color: #00d0ff; }
+      100% { stop-color: #ff007f; }
+    }
+    #heart-gradient stop:first-child {
+      animation: shiftGradient 4s ease-in-out infinite;
+    }
+    #heart-gradient stop:last-child {
+      animation: shiftGradient 4s ease-in-out infinite reverse;
+    }
+
+    /* ==== Wave Draw Animation ==== */
+    @keyframes waveDraw {
+      from { stroke-dashoffset: 300; }
+      to   { stroke-dashoffset: 0; }
+    }
+    #wave-path {
+      stroke-dasharray: 300;
+      stroke-dashoffset: 300;
+      animation: waveDraw 3s linear infinite;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== SVG Heart + Wave Icon ===== -->
+  <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="heart-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#ff007f"/>
+        <stop offset="100%" stop-color="#00d0ff"/>
+      </linearGradient>
+    </defs>
+
+    <g id="heart-group">
+      <!-- Outer ribbon‑style heart -->
+      <path
+        id="heart-path"
+        d="M100,180
+           C  forty,180  0,140  0,80
+           C  0,40   40,0 100,60
+           C 160,0   200,40 200,80
+           C 200,140 160,180 100,180
+           Z"
+        fill="url(#heart-gradient)"
+      />
+
+      <!-- Inner ECG‑style wave -->
+      <path
+        id="wave-path"
+        d="M 30,95
+           C  60,120  140,40  170,75"
+        fill="none"
+        stroke="#ffffff"
+        stroke-width="8"
+        stroke-linecap="round"
+      />
+    </g>
+  </svg>
+
+  <!-- ==== Simple JS API to toggle effects ==== -->
+  <script>
+    const heart = document.getElementById('heart-group');
+    const wave  = document.getElementById('wave-path');
+    const gradStops = document.querySelectorAll('#heart-gradient stop');
+
+    function setPulse(on) {
+      heart.style.animationPlayState = on ? 'running' : 'paused';
+    }
+
+    function setGradient(on) {
+      gradStops.forEach(stop => {
+        stop.style.animationPlayState = on ? 'running' : 'paused';
+      });
+    }
+
+    function setWave(on) {
+      wave.style.animationPlayState = on ? 'running' : 'paused';
+    }
+
+    // Expose globally:
+    window.HeartEffects = { setPulse, setGradient, setWave };
+
+    // Example: turn off wave after 10s
+    setTimeout(() => setWave(false), 10000);
+  </script>
+</body>
+</html>

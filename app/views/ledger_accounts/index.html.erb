@@ -1,0 +1,16 @@
+<p style="color: green"><%= notice %></p>
+
+<% content_for :title, "Ledger accounts" %>
+
+<h1>Ledger accounts</h1>
+
+<div id="ledger_accounts">
+  <% @ledger_accounts.each do |ledger_account| %>
+    <%= render ledger_account %>
+    <p>
+      <%= link_to "Show this ledger account", ledger_account %>
+    </p>
+  <% end %>
+</div>
+
+<%= link_to "New ledger account", new_ledger_account_path %>

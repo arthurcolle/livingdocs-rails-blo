@@ -1,0 +1,428 @@
+<div class="agent-details">
+  <div class="agent-header">
+    <h1><%= @agent.name %></h1>
+    <span class="agent-status status-<%= @agent.status %>"><%= @agent.status.titleize %></span>
+  </div>
+  
+  <div class="agent-description">
+    <% if @agent.description.present? %>
+      <p><%= @agent.description %></p>
+    <% else %>
+      <p class="no-description">No description provided</p>
+    <% end %>
+  </div>
+  
+  <div class="agent-sections">
+    <div class="agent-section">
+      <h2>Configuration</h2>
+      <% if @agent.configuration.present? %>
+        <table class="config-table">
+          <tr>
+            <th>Model</th>
+            <td><%= @agent.configuration['model'] || 'Default' %></td>
+          </tr>
+          <tr>
+            <th>Max Tokens</th>
+            <td><%= @agent.configuration['max_tokens'] || 'Default' %></td>
+          </tr>
+          <tr>
+            <th>Temperature</th>
+            <td><%= @agent.configuration['temperature'] || 'Default' %></td>
+          </tr>
+          <tr>
+            <th>Timeout</th>
+            <td><%= @agent.configuration['timeout'] || 'Default' %> seconds</td>
+          </tr>
+        </table>
+      <% else %>
+        <p>Using default configuration</p>
+      <% end %>
+    </div>
+    
+    <div class="agent-section">
+      <h2>Capabilities</h2>
+      <% if @agent.capabilities.present? %>
+        <ul class="capabilities-list">
+          <li>
+            <span class="capability-name">Memory:</span>
+            <span class="capability-value <%= @agent.capabilities['memory'] ? 'enabled' : 'disabled' %>">
+              <%= @agent.capabilities['memory'] ? 'Enabled' : 'Disabled' %>
+            </span>
+          </li>
+          <li>
+            <span class="capability-name">Internet Access:</span>
+            <span class="capability-value <%= @agent.capabilities['internet_access'] ? 'enabled' : 'disabled' %>">
+              <%= @agent.capabilities['internet_access'] ? 'Enabled' : 'Disabled' %>
+            </span>
+          </li>
+          <li>
+            <span class="capability-name">File Access:</span>
+            <span class="capability-value <%= @agent.capabilities['file_access'] ? 'enabled' : 'disabled' %>">
+              <%= @agent.capabilities['file_access'] ? 'Enabled' : 'Disabled' %>
+            </span>
+          </li>
+          <% if @agent.capabilities['tools'].present? %>
+            <li>
+              <span class="capability-name">Tools:</span>
+              <span class="capability-value enabled">
+                <%= @agent.capabilities['tools'].join(', ') %>
+              </span>
+            </li>
+          <% end %>
+        </ul>
+      <% else %>
+        <p>No special capabilities</p>
+      <% end %>
+    </div>
+  </div>
+  
+  <div class="agent-section">
+    <h2>Execute Task</h2>
+    
+    <% if @agent.available? %>
+      <%= form_with(url: execute_agent_path(@agent), method: :post, local: true, class: 'task-form') do |form| %>
+        <div class="field">
+          <%= form.label :task_name, 'Task Type' %>
+          <%= form.select :task_name, [
+            ['Chat', 'chat'],
+            ['Analyze', 'analyze'],
+            ['Generate', 'generate'],
+            ['Research', 'research'],
+            ['Execute', 'execute']
+          ], {}, class: 'form-control task-type-select' %>
+        </div>
+        
+        <div class="dynamic-inputs">
+          <!-- Chat task inputs -->
+          <div class="task-inputs chat-inputs">
+            <div class="field">
+              <%= form.label :input_messages, 'Messages (JSON)' %>
+              <%= form.text_area :input_messages, class: 'form-control json-input', rows: 5, 
+                  placeholder: '[{"role":"user","content":"Hello, how can you assist me today?"}]' %>
+            </div>
+          </div>
+          
+          <!-- Analyze task inputs -->
+          <div class="task-inputs analyze-inputs" style="display: none;">
+            <div class="field">
+              <%= form.label :input_content, 'Content to Analyze' %>
+              <%= form.text_area :input_content, class: 'form-control', rows: 5 %>
+            </div>
+            <div class="field">
+              <%= form.label :input_context, 'Context (optional)' %>
+              <%= form.text_area :input_context, class: 'form-control', rows: 2 %>
+            </div>
+            <div class="field">
+              <%= form.label :input_question, 'Question/Prompt' %>
+              <%= form.text_field :input_question, class: 'form-control', 
+                  placeholder: 'Analyze this content and provide insights.' %>
+            </div>
+          </div>
+          
+          <!-- Generate task inputs -->
+          <div class="task-inputs generate-inputs" style="display: none;">
+            <div class="field">
+              <%= form.label :input_prompt, 'Generation Prompt' %>
+              <%= form.text_area :input_prompt, class: 'form-control', rows: 3 %>
+            </div>
+            <div class="field">
+              <%= form.label :input_format, 'Format' %>
+              <%= form.select :input_format, [
+                ['Text', 'text'],
+                ['Code', 'code'],
+                ['Markdown', 'markdown'],
+                ['JSON', 'json'],
+                ['HTML', 'html']
+              ], {}, class: 'form-control' %>
+            </div>
+            <div class="field">
+              <%= form.label :input_guidelines, 'Guidelines (optional)' %>
+              <%= form.text_area :input_guidelines, class: 'form-control', rows: 2 %>
+            </div>
+          </div>
+          
+          <!-- Research task inputs -->
+          <div class="task-inputs research-inputs" style="display: none;">
+            <div class="field">
+              <%= form.label :input_query, 'Research Query' %>
+              <%= form.text_area :input_query, class: 'form-control', rows: 2 %>
+            </div>
+            <div class="field">
+              <%= form.label :input_depth, 'Research Depth' %>
+              <%= form.select :input_depth, [
+                ['Basic', 'basic'],
+                ['Detailed', 'detailed'],
+                ['Comprehensive', 'comprehensive']
+              ], {}, class: 'form-control' %>
+            </div>
+          </div>
+          
+          <!-- Execute task inputs -->
+          <div class="task-inputs execute-inputs" style="display: none;">
+            <div class="field">
+              <%= form.label :input_action, 'Action to Execute' %>
+              <%= form.text_field :input_action, class: 'form-control' %>
+            </div>
+            <div class="field">
+              <%= form.label :input_parameters, 'Parameters (JSON)' %>
+              <%= form.text_area :input_parameters, class: 'form-control json-input', rows: 3, 
+                  placeholder: '{"param1":"value1","param2":"value2"}' %>
+            </div>
+          </div>
+        </div>
+        
+        <div class="actions">
+          <%= form.submit 'Execute Task', class: 'btn btn-primary' %>
+        </div>
+      <% end %>
+    <% else %>
+      <div class="agent-unavailable">
+        <p>Agent is currently <%= @agent.status %>. Cannot execute new tasks.</p>
+      </div>
+    <% end %>
+  </div>
+  
+  <div class="agent-section">
+    <div class="section-header">
+      <h2>Recent Tasks</h2>
+      <%= link_to 'View All Tasks', agent_tasks_path(@agent), class: 'btn btn-sm btn-outline-primary' %>
+    </div>
+    
+    <% if @tasks.any? %>
+      <table class="tasks-table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Status</th>
+            <th>Created</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @tasks.each do |task| %>
+            <tr>
+              <td><%= task.name %></td>
+              <td>
+                <span class="task-status status-<%= task.status %>"><%= task.status.titleize %></span>
+              </td>
+              <td><%= time_ago_in_words(task.created_at) %> ago</td>
+              <td>
+                <%= link_to 'View', agent_task_path(@agent, task), class: 'btn btn-sm btn-outline-primary' %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% else %>
+      <p class="no-tasks">No tasks have been executed yet.</p>
+    <% end %>
+  </div>
+  
+  <div class="agent-actions">
+    <%= link_to 'Edit Agent', edit_agent_path(@agent), class: 'btn btn-secondary' %>
+    <%= link_to 'Back to Agents', agents_path, class: 'btn btn-outline-secondary' %>
+  </div>
+</div>
+
+<style>
+  .agent-details {
+    margin-top: 20px;
+  }
+  
+  .agent-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+  
+  .agent-status {
+    padding: 6px 12px;
+    border-radius: 4px;
+    font-size: 0.9em;
+    font-weight: bold;
+  }
+  
+  .status-idle {
+    background-color: #e0e0e0;
+    color: #333;
+  }
+  
+  .status-running {
+    background-color: #4caf50;
+    color: white;
+  }
+  
+  .status-paused {
+    background-color: #ff9800;
+    color: white;
+  }
+  
+  .status-error {
+    background-color: #f44336;
+    color: white;
+  }
+  
+  .no-description {
+    color: #777;
+    font-style: italic;
+  }
+  
+  .agent-sections {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 20px;
+  }
+  
+  .agent-section {
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+  
+  .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+  }
+  
+  .config-table {
+    width: 100%;
+  }
+  
+  .config-table th {
+    text-align: left;
+    padding: 8px;
+    border-bottom: 1px solid #ddd;
+  }
+  
+  .config-table td {
+    padding: 8px;
+    border-bottom: 1px solid #ddd;
+  }
+  
+  .capabilities-list {
+    list-style: none;
+    padding: 0;
+  }
+  
+  .capabilities-list li {
+    padding: 8px 0;
+    border-bottom: 1px solid #eee;
+    display: flex;
+    justify-content: space-between;
+  }
+  
+  .capability-name {
+    font-weight: bold;
+  }
+  
+  .capability-value.enabled {
+    color: #4caf50;
+    font-weight: bold;
+  }
+  
+  .capability-value.disabled {
+    color: #777;
+  }
+  
+  .task-form {
+    margin-top: 15px;
+  }
+  
+  .field {
+    margin-bottom: 15px;
+  }
+  
+  .tasks-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  
+  .tasks-table th {
+    text-align: left;
+    padding: 10px;
+    border-bottom: 2px solid #ddd;
+  }
+  
+  .tasks-table td {
+    padding: 10px;
+    border-bottom: 1px solid #ddd;
+  }
+  
+  .task-status {
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 0.8em;
+  }
+  
+  .status-pending {
+    background-color: #e0e0e0;
+    color: #333;
+  }
+  
+  .status-running {
+    background-color: #2196f3;
+    color: white;
+  }
+  
+  .status-completed {
+    background-color: #4caf50;
+    color: white;
+  }
+  
+  .status-failed {
+    background-color: #f44336;
+    color: white;
+  }
+  
+  .agent-unavailable {
+    padding: 15px;
+    background-color: #fff3cd;
+    border: 1px solid #ffeeba;
+    border-radius: 4px;
+    color: #856404;
+  }
+  
+  .no-tasks {
+    color: #777;
+    font-style: italic;
+    text-align: center;
+    padding: 20px;
+  }
+  
+  .agent-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+  }
+</style>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const taskTypeSelect = document.querySelector('.task-type-select');
+    const taskInputs = document.querySelectorAll('.task-inputs');
+    
+    if (taskTypeSelect) {
+      taskTypeSelect.addEventListener('change', function() {
+        // Hide all input sections
+        taskInputs.forEach(function(inputSection) {
+          inputSection.style.display = 'none';
+        });
+        
+        // Show the selected input section
+        const selectedType = this.value;
+        const selectedInputs = document.querySelector(`.${selectedType}-inputs`);
+        if (selectedInputs) {
+          selectedInputs.style.display = 'block';
+        }
+      });
+      
+      // Initialize with the first option
+      taskTypeSelect.dispatchEvent(new Event('change'));
+    }
+  });
+</script>

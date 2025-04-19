@@ -1,0 +1,16 @@
+<p style="color: green"><%= notice %></p>
+
+<% content_for :title, 'Tags' %>
+
+<div class="flex items-center justify-between mb-4">
+  <h1 class="text-2xl font-semibold">Tags</h1>
+  <%= link_to 'New Tag', new_tag_path, class: 'px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700' %>
+</div>
+
+<%= index_table_for(@tags, columns: [
+  :id,
+  :name,
+  :slug,
+  ['Usage Count', ->(t) { t.usage_count }],
+  ['Created', ->(t) { t.created_at }]
+]) %>

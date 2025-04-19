@@ -1,0 +1,246 @@
+<div class="page_title">
+  <h2>OpenAI API Documentation</h2>
+</div>
+
+<div class="panel">
+  <h3>Authentication</h3>
+  <div class="panel_contents">
+    <p>All API requests must include your API token in the Authorization header:</p>
+    
+    <pre>X-API-Key: YOUR_API_TOKEN</pre>
+    
+    <% if @admin_user && @admin_user.api_token.present? %>
+      <p>Your API token: <code><%= @admin_user.api_token %></code></p>
+      <p>
+        <%= link_to "Regenerate Token", regenerate_api_token_admin_admin_user_path(@admin_user), 
+            method: :post, 
+            class: "button",
+            data: { confirm: "Are you sure? This will invalidate your current token." } %>
+      </p>
+    <% elsif @admin_user %>
+      <p>You don't have an API token yet.</p>
+      <p>
+        <%= link_to "Generate Token", regenerate_api_token_admin_admin_user_path(@admin_user), 
+            method: :post, 
+            class: "button" %>
+      </p>
+    <% end %>
+  </div>
+</div>
+
+<div class="panel">
+  <h3>OpenAI Chat Endpoint</h3>
+  <div class="panel_contents">
+    <h4>POST /api/v1/openai/chat</h4>
+    <p>Creates a chat completion request to the OpenAI API.</p>
+    
+    <h5>Request Parameters:</h5>
+    <ul>
+      <li><code>model</code> (optional, default: "gpt-4o") - ID of the model to use</li>
+      <li><code>messages</code> (required) - Array of message objects</li>
+      <li><code>temperature</code> (optional, default: 0.7) - What sampling temperature to use</li>
+      <li><code>max_tokens</code> (optional) - The maximum number of tokens to generate</li>
+      <li><code>async</code> (optional, default: false) - Set to true for asynchronous processing</li>
+    </ul>
+    
+    <h5>Example Request:</h5>
+    <pre>
+curl -X POST \
+     -H "X-API-Key: YOUR_API_TOKEN" \
+     -H "Content-Type: application/json" \
+     -d '{
+       "model": "gpt-4o",
+       "messages": [{"role": "user", "content": "Hello!"}],
+       "temperature": 0.7
+     }' \
+     https://example.com/api/v1/openai/chat
+    </pre>
+    
+    <h5>Example Response:</h5>
+    <pre>
+{
+  "id": "chatcmpl-123",
+  "object": "chat.completion",
+  "created": 1677858242,
+  "model": "gpt-4o",
+  "choices": [
+    {
+      "message": {
+        "role": "assistant",
+        "content": "Hello! How can I help you today?"
+      }
+    }
+  ]
+}
+    </pre>
+  </div>
+</div>
+
+<div class="panel">
+  <h3>OpenAI Streaming Chat Endpoint</h3>
+  <div class="panel_contents">
+    <h4>POST /api/v1/openai/chat/stream</h4>
+    <p>Creates a streaming chat completion request to the OpenAI API.</p>
+    
+    <h5>Request Parameters:</h5>
+    <ul>
+      <li><code>model</code> (optional, default: "gpt-4o") - ID of the model to use</li>
+      <li><code>messages</code> (required) - Array of message objects</li>
+      <li><code>temperature</code> (optional, default: 0.7) - What sampling temperature to use</li>
+    </ul>
+    
+    <p>The response is streamed as Server-Sent Events (SSE).</p>
+    
+    <h5>Example JavaScript Client:</h5>
+    <pre>
+fetch('/api/v1/openai/chat/stream', {
+  method: 'POST',
+  headers: {
+    'Content-Type': 'application/json',
+    'X-API-Key': 'YOUR_API_TOKEN'
+  },
+  body: JSON.stringify({
+    model: 'gpt-4o',
+    messages: [{role: 'user', content: 'Write a short story about a robot.'}]
+  })
+})
+.then(response => {
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  
+  function processText({ done, value }) {
+    if (done) return;
+    
+    const text = decoder.decode(value);
+    const events = text.split('\n\n');
+    
+    for (const event of events) {
+      if (event.startsWith('data: ')) {
+        const data = event.substring(6);
+        console.log(data); // Process or display each chunk
+      }
+    }
+    
+    return reader.read().then(processText);
+  }
+  
+  return reader.read().then(processText);
+});
+    </pre>
+  </div>
+</div>
+
+<div class="panel">
+  <h3>OpenAI Image Generation Endpoint</h3>
+  <div class="panel_contents">
+    <h4>POST /api/v1/openai/images</h4>
+    <p>Creates an image generation request to the OpenAI API.</p>
+    
+    <h5>Request Parameters:</h5>
+    <ul>
+      <li><code>prompt</code> (required) - The text prompt to generate an image from</li>
+      <li><code>model</code> (optional, default: "dall-e-3") - The model to use</li>
+      <li><code>size</code> (optional, default: "1024x1024") - The size of the generated image</li>
+      <li><code>quality</code> (optional, default: "standard") - The quality of the image</li>
+      <li><code>async</code> (optional, default: false) - Set to true for asynchronous processing</li>
+    </ul>
+    
+    <h5>Example Request:</h5>
+    <pre>
+curl -X POST \
+     -H "X-API-Key: YOUR_API_TOKEN" \
+     -H "Content-Type: application/json" \
+     -d '{
+       "prompt": "A robot painting a sunset",
+       "size": "1024x1024"
+     }' \
+     https://example.com/api/v1/openai/images
+    </pre>
+  </div>
+</div>
+
+<div class="panel">
+  <h3>OpenAI Embeddings Endpoint</h3>
+  <div class="panel_contents">
+    <h4>POST /api/v1/openai/embeddings</h4>
+    <p>Creates an embedding vector representing the input text.</p>
+    
+    <h5>Request Parameters:</h5>
+    <ul>
+      <li><code>input</code> (required) - The text to embed</li>
+      <li><code>model</code> (optional, default: "text-embedding-ada-002") - The model to use</li>
+    </ul>
+    
+    <h5>Example Request:</h5>
+    <pre>
+curl -X POST \
+     -H "X-API-Key: YOUR_API_TOKEN" \
+     -H "Content-Type: application/json" \
+     -d '{
+       "input": "The food was delicious and the waiter..."
+     }' \
+     https://example.com/api/v1/openai/embeddings
+    </pre>
+  </div>
+</div>
+
+<div class="panel">
+  <h3>OpenAI Audio Endpoints</h3>
+  <div class="panel_contents">
+    <h4>POST /api/v1/openai/audio/transcriptions</h4>
+    <p>Transcribes audio into text.</p>
+    
+    <h5>Request Parameters:</h5>
+    <ul>
+      <li><code>file</code> (required) - The audio file to transcribe</li>
+      <li><code>language</code> (optional) - The language of the audio</li>
+      <li><code>async</code> (optional, default: false) - Set to true for asynchronous processing</li>
+    </ul>
+    
+    <h4>POST /api/v1/openai/audio/translations</h4>
+    <p>Translates audio into English text.</p>
+    
+    <h5>Request Parameters:</h5>
+    <ul>
+      <li><code>file</code> (required) - The audio file to translate</li>
+      <li><code>async</code> (optional, default: false) - Set to true for asynchronous processing</li>
+    </ul>
+    
+    <h4>POST /api/v1/openai/audio/speech</h4>
+    <p>Generates speech from text.</p>
+    
+    <h5>Request Parameters:</h5>
+    <ul>
+      <li><code>input</code> (required) - The text to convert to speech</li>
+      <li><code>voice</code> (optional, default: "alloy") - The voice to use</li>
+      <li><code>model</code> (optional, default: "tts-1") - The model to use</li>
+      <li><code>response_format</code> (optional, default: "mp3") - The format of the response</li>
+      <li><code>speed</code> (optional, default: 1.0) - The speed of the generated speech</li>
+      <li><code>async</code> (optional, default: false) - Set to true for asynchronous processing</li>
+    </ul>
+  </div>
+</div>
+
+<div class="panel">
+  <h3>OpenAI Moderation Endpoint</h3>
+  <div class="panel_contents">
+    <h4>POST /api/v1/openai/moderations</h4>
+    <p>Checks if content violates OpenAI's content policy.</p>
+    
+    <h5>Request Parameters:</h5>
+    <ul>
+      <li><code>input</code> (required) - The text to moderate</li>
+    </ul>
+    
+    <h5>Example Request:</h5>
+    <pre>
+curl -X POST \
+     -H "X-API-Key: YOUR_API_TOKEN" \
+     -H "Content-Type: application/json" \
+     -d '{
+       "input": "I want to kill them."
+     }' \
+     https://example.com/api/v1/openai/moderations
+    </pre>
+  </div>
+</div>

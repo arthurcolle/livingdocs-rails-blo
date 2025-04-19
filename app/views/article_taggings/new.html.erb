@@ -1,0 +1,11 @@
+<% content_for :title, "New article tagging" %>
+
+<h1>New article tagging</h1>
+
+<%= render "form", article_tagging: @article_tagging %>
+
+<br>
+
+<div>
+  <%= link_to "Back to article taggings", article_taggings_path %>
+</div>

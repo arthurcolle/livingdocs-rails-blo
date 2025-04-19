@@ -1,0 +1,16 @@
+<p style="color: green"><%= notice %></p>
+
+<% content_for :title, "Knowledge bases" %>
+
+<h1>Knowledge bases</h1>
+
+<div id="knowledge_bases">
+  <% @knowledge_bases.each do |knowledge_basis| %>
+    <%= render knowledge_basis %>
+    <p>
+      <%= link_to "Show this knowledge base", knowledge_basis %>
+    </p>
+  <% end %>
+</div>
+
+<%= link_to "New knowledge base", new_knowledge_base_path %>

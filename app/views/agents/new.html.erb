@@ -1,0 +1,25 @@
+<div class="page-header">
+  <h1>Create New Agent</h1>
+</div>
+
+<div class="agent-form-container">
+  <%= render 'form', agent: @agent %>
+  
+  <div class="form-actions">
+    <%= link_to 'Back to Agents', agents_path, class: 'btn btn-outline-secondary' %>
+  </div>
+</div>
+
+<style>
+  .page-header {
+    margin-bottom: 30px;
+  }
+  
+  .agent-form-container {
+    max-width: 800px;
+  }
+  
+  .form-actions {
+    margin-top: 20px;
+  }
+</style>

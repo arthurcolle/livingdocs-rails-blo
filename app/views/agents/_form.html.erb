@@ -1,0 +1,95 @@
+<%= form_with(model: agent, local: true) do |form| %>
+  <% if agent.errors.any? %>
+    <div id="error_explanation">
+      <h2><%= pluralize(agent.errors.count, "error") %> prohibited this agent from being saved:</h2>
+
+      <ul>
+        <% agent.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="field">
+    <%= form.label :name %>
+    <%= form.text_field :name, class: 'form-control' %>
+  </div>
+
+  <div class="field">
+    <%= form.label :description %>
+    <%= form.text_area :description, class: 'form-control', rows: 4 %>
+  </div>
+
+  <h3>Configuration</h3>
+  <div class="field">
+    <%= form.label :model %>
+    <%= form.select :configuration_model, [
+      ['GPT-3.5 Turbo', 'gpt-3.5-turbo'],
+      ['GPT-4', 'gpt-4'],
+      ['Claude-3 Sonnet', 'claude-3-sonnet'],
+      ['Claude-3 Opus', 'claude-3-opus']
+    ], { selected: agent.configuration.try(:[], 'model') || 'gpt-4' }, class: 'form-control' %>
+  </div>
+
+  <div class="field">
+    <%= form.label :max_tokens %>
+    <%= form.number_field :configuration_max_tokens, value: agent.configuration.try(:[], 'max_tokens') || 2000, class: 'form-control' %>
+  </div>
+
+  <div class="field">
+    <%= form.label :temperature %>
+    <%= form.range_field :configuration_temperature, min: 0, max: 2, step: 0.1, value: agent.configuration.try(:[], 'temperature') || 0.7, class: 'form-control' %>
+    <span class="temperature-value"><%= agent.configuration.try(:[], 'temperature') || 0.7 %></span>
+  </div>
+
+  <div class="field">
+    <%= form.label :timeout %>
+    <%= form.number_field :configuration_timeout, value: agent.configuration.try(:[], 'timeout') || 60, class: 'form-control' %>
+  </div>
+
+  <h3>Capabilities</h3>
+  <div class="field">
+    <%= form.check_box :capabilities_memory, checked: agent.capabilities.try(:[], 'memory') %>
+    <%= form.label :capabilities_memory, 'Memory' %>
+  </div>
+
+  <div class="field">
+    <%= form.check_box :capabilities_internet_access, checked: agent.capabilities.try(:[], 'internet_access') %>
+    <%= form.label :capabilities_internet_access, 'Internet Access' %>
+  </div>
+
+  <div class="field">
+    <%= form.check_box :capabilities_file_access, checked: agent.capabilities.try(:[], 'file_access') %>
+    <%= form.label :capabilities_file_access, 'File Access' %>
+  </div>
+
+  <div class="field">
+    <%= form.label :tools %>
+    <div class="tools-list">
+      <% ['search', 'calculator', 'code_interpreter', 'image_generator', 'text_analyzer'].each do |tool| %>
+        <div class="tool-item">
+          <%= check_box_tag "agent[capabilities][tools][]", tool, agent.capabilities.try(:[], 'tools').try(:include?, tool) %>
+          <%= label_tag nil, tool.titleize %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="actions">
+    <%= form.submit class: 'btn btn-primary' %>
+  </div>
+<% end %>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const temperatureInput = document.querySelector('input[name="agent[configuration][temperature]"]');
+    const temperatureValue = document.querySelector('.temperature-value');
+    
+    if (temperatureInput && temperatureValue) {
+      temperatureInput.addEventListener('input', function() {
+        temperatureValue.textContent = this.value;
+      });
+    }
+  });
+</script>

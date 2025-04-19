@@ -1,0 +1,71 @@
+<div class="container mx-auto px-4 py-8">
+  <% if notice.present? %>
+    <div class="bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded mb-6">
+      <%= notice %>
+    </div>
+  <% end %>
+
+  <div class="mb-6">
+    <%= link_to users_path, class: "text-blue-600 hover:underline flex items-center" do %>
+      <i class="fas fa-arrow-left mr-1"></i> Back to users
+    <% end %>
+  </div>
+
+  <%= render @user %>
+  
+  <% if @user.file_uploads.any? %>
+    <div class="mt-8">
+      <h2 class="text-2xl font-bold mb-4">Files Uploaded</h2>
+      
+      <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6">
+        <% @user.file_uploads.order(created_at: :desc).limit(8).each do |file_upload| %>
+          <div class="bg-white rounded-lg shadow overflow-hidden hover:shadow-md transition-shadow duration-300">
+            <% if file_upload.image? %>
+              <div class="aspect-w-16 aspect-h-9 bg-gray-100">
+                <%= image_tag url_for(file_upload.file), class: "w-full h-32 object-cover" %>
+              </div>
+            <% else %>
+              <div class="bg-gray-100 h-32 flex items-center justify-center">
+                <span class="text-4xl text-gray-400">
+                  <% case file_upload.file_type %>
+                  <% when 'document' %>
+                    <i class="fas fa-file-alt"></i>
+                  <% when 'spreadsheet' %>
+                    <i class="fas fa-file-excel"></i>
+                  <% when 'presentation' %>
+                    <i class="fas fa-file-powerpoint"></i>
+                  <% when 'code' %>
+                    <i class="fas fa-file-code"></i>
+                  <% when 'video' %>
+                    <i class="fas fa-file-video"></i>
+                  <% when 'audio' %>
+                    <i class="fas fa-file-audio"></i>
+                  <% when 'archive' %>
+                    <i class="fas fa-file-archive"></i>
+                  <% else %>
+                    <i class="fas fa-file"></i>
+                  <% end %>
+                </span>
+              </div>
+            <% end %>
+            
+            <div class="p-3">
+              <h3 class="text-sm font-semibold mb-1 truncate hover:text-blue-600">
+                <%= link_to file_upload.name, file_upload_path(file_upload) %>
+              </h3>
+              
+              <div class="flex justify-between items-center text-xs text-gray-500">
+                <span><%= time_ago_in_words(file_upload.created_at) %> ago</span>
+                <span><%= file_upload.size %></span>
+              </div>
+            </div>
+          </div>
+        <% end %>
+      </div>
+      
+      <div class="mt-4 text-right">
+        <%= link_to "View all files", file_uploads_path(user_id: @user.id), class: "text-blue-600 hover:underline" %>
+      </div>
+    </div>
+  <% end %>
+</div>

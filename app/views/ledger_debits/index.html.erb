@@ -1,0 +1,16 @@
+<p style="color: green"><%= notice %></p>
+
+<% content_for :title, "Ledger debits" %>
+
+<h1>Ledger debits</h1>
+
+<div id="ledger_debits">
+  <% @ledger_debits.each do |ledger_debit| %>
+    <%= render ledger_debit %>
+    <p>
+      <%= link_to "Show this ledger debit", ledger_debit %>
+    </p>
+  <% end %>
+</div>
+
+<%= link_to "New ledger debit", new_ledger_debit_path %>
