@@ -9,6 +9,11 @@ module InheritedResourcesFix
     end
   rescue => e
     Rails.logger.error "Error in inherited_resources collection method: #{e.message}"
-    set_collection_ivar(self.controller_name.classify.constantize.all)
+    model_class = if self.controller_name == "knowledge_bases"
+      KnowledgeBase
+    else
+      self.controller_name.classify.constantize
+    end
+    set_collection_ivar(model_class.all)
   end
 end
