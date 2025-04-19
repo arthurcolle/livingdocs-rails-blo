@@ -1,0 +1,86 @@
+<% 
+  # Determine card details based on item type
+  title = item.respond_to?(:name) ? item.name : "Item #{item.id}"
+  description = item.respond_to?(:description) ? item.description : nil
+  subtitle = nil
+  fields = []
+  
+  case item.class.name
+  when "Team"
+    subtitle = "#{item.visibility&.titleize} Team"
+    fields = [:organization_id]
+  when "Project"
+    subtitle = "Project"
+    fields = [:status, :created_at]
+  when "LlmModel"
+    subtitle = item.model_type
+    fields = [:context_window, :status]
+  when "Agent"
+    subtitle = "AI Agent"
+    fields = [:created_at]
+  when "Organization"
+    subtitle = "Organization"
+    fields = [:created_at]
+  when "Prompt"
+    subtitle = "Prompt Template"
+    fields = [:created_at]
+  when "User"
+    subtitle = "User"
+    fields = [:created_at]
+  end
+  
+  path = polymorphic_path(item)
+%>
+
+<div class="bg-white rounded-lg shadow-md overflow-hidden border border-gray-200 hover:shadow-lg transition duration-300">
+  <div class="p-4">
+    <div class="flex items-start justify-between">
+      <div>
+        <h3 class="text-lg font-semibold text-gray-900 mb-1">
+          <%= link_to title, path, class: "hover:text-blue-600" %>
+        </h3>
+        <% if subtitle %>
+          <p class="text-sm text-gray-600 mb-2"><%= subtitle %></p>
+        <% end %>
+      </div>
+      
+      <div class="badge">
+        <span class="px-2 py-1 text-xs rounded-full bg-gray-100 text-gray-800">
+          <%= item.class.name.titleize %>
+        </span>
+      </div>
+    </div>
+    
+    <% if description %>
+      <p class="text-gray-700 text-sm mb-4 line-clamp-2"><%= truncate(description, length: 120) %></p>
+    <% end %>
+    
+    <div class="mt-3 space-y-2">
+      <% fields.each do |field| %>
+        <% if item.respond_to?(field) && item.send(field).present? %>
+          <div class="flex items-center text-xs text-gray-600">
+            <span class="font-medium mr-2"><%= field.to_s.humanize %>:</span>
+            <% value = item.send(field) %>
+            <% if field == :organization_id && item.respond_to?(:organization) && item.organization %>
+              <%= item.organization.name %>
+            <% elsif field == :created_at %>
+              <%= value.strftime("%b %d, %Y") %>
+            <% else %>
+              <%= value.is_a?(String) ? value.titleize : value %>
+            <% end %>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+  
+  <div class="bg-gray-50 px-4 py-3 border-t border-gray-200 flex justify-between items-center">
+    <%= link_to "View", path, class: "text-blue-600 hover:text-blue-800 text-sm font-medium" %>
+    
+    <% if item.respond_to?(:updated_at) %>
+      <span class="text-xs text-gray-500">
+        Updated <%= time_ago_in_words(item.updated_at) %> ago
+      </span>
+    <% end %>
+  </div>
+</div>
