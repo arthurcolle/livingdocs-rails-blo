@@ -1,0 +1,8 @@
+<h1><%= controller_name.capitalize.singularize %> Details</h1>
+
+<div class="card">
+  <%= render partial: "shared/card", locals: { object: @<%= singular_table_name %> } %>
+</div>
+
+<%= link_to "Back", <%= table_name %>_path, class: "btn btn-secondary" %>
+<%= link_to "Edit", edit_<%= singular_table_name %>_path(@<%= singular_table_name %>), class: "btn btn-primary" %>
