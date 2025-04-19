@@ -1,0 +1,23 @@
+<div class="page-header">
+  <h1>Posts</h1>
+  <% if user_signed_in? %>
+    <%= link_to "New Post", new_post_path, class: "btn btn-primary" %>
+  <% end %>
+</div>
+
+<div class="posts-container">
+  <% if @posts.any? %>
+    <% @posts.each do |post| %>
+      <%= render "post", post: post %>
+    <% end %>
+  <% else %>
+    <div class="empty-state">
+      <p>No posts yet. Be the first to create a post!</p>
+      <% if user_signed_in? %>
+        <%= link_to "Create Post", new_post_path, class: "btn btn-primary" %>
+      <% else %>
+        <%= link_to "Sign In to Post", new_user_session_path, class: "btn btn-primary" %>
+      <% end %>
+    </div>
+  <% end %>
+</div>
