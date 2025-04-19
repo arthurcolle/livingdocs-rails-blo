@@ -1,0 +1,11 @@
+<h1><%= controller_name.capitalize %> Listing</h1>
+
+<div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+  <% @<%= table_name %>.each do |<%= singular_table_name %>| %>
+    <div class="card">
+      <%= render partial: "shared/card", locals: { object: <%= singular_table_name %> } %>
+    </div>
+  <% end %>
+</div>
+
+<%= link_to "New <%= singular_table_name.capitalize %>", new_<%= singular_table_name %>_path, class: "btn btn-primary" %>
