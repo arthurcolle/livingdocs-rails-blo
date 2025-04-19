@@ -1,13 +1,13 @@
 <div class="search-page container mx-auto px-4 py-8">
   <div class="max-w-5xl mx-auto">
     <div class="mb-8 flex flex-col items-center">
-      <h1 class="text-3xl font-bold text-center mb-4">Search & File Upload</h1>
+      <h1 class="text-3xl font-bold text-center mb-4">Search</h1>
       <p class="text-gray-600 text-center mb-8 max-w-2xl">Find content across your organization and upload files to share with your team</p>
     </div>
 
-    <!-- New Chat-like search bar -->
+    <!-- Enhanced Chat-like search bar -->
     <div class="relative max-w-4xl mx-auto mb-8">
-      <%= form_with url: search_path, method: :get, class: "search-form", data: { turbo_frame: "search_results", turbo_action: "advance" } do |f| %>
+      <%= form_with url: search_path, method: :get, class: "search-form", data: { turbo_frame: "search_results", turbo_action: "advance", controller: "search-filters" } do |f| %>
         <div class="relative flex items-center">
           <div class="flex-grow relative">
             <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -17,7 +17,7 @@
             </div>
             <%= f.text_field :term, value: params[:term], placeholder: "Search for anything or ask a question...",
                            class: "block w-full pl-10 pr-20 py-4 border border-gray-300 rounded-full text-gray-900 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 shadow-sm",
-                           data: { controller: "autocomplete", action: "input->autocomplete#search" } %>
+                           data: { controller: "autocomplete", action: "input->autocomplete#search keydown->search-filters#handleKeydown" } %>
             <div class="absolute inset-y-0 right-0 flex items-center pr-3">
               <label for="file-upload" class="cursor-pointer text-gray-500 hover:text-indigo-600 mr-3" title="Upload file">
                 <svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
@@ -25,9 +25,14 @@
                 </svg>
                 <input id="file-upload" name="file" type="file" class="sr-only" multiple>
               </label>
-              <button id="settings-toggle" type="button" class="text-gray-500 hover:text-indigo-600 mr-3" title="Search settings">
+              <button id="settings-toggle" type="button" class="text-gray-500 hover:text-indigo-600 mr-3" title="Search settings" data-action="click->search-filters#toggleFilters">
                 <svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
                   <path fill-rule="evenodd" d="M11.49 3.17c-.38-1.56-2.6-1.56-2.98 0a1.532 1.532 0 01-2.286.948c-1.372-.836-2.942.734-2.106 2.106.54.886.061 2.042-.947 2.287-1.561.379-1.561 2.6 0 2.978a1.532 1.532 0 01.947 2.287c-.836 1.372.734 2.942 2.106 2.106a1.532 1.532 0 012.287.947c.379 1.561 2.6 1.561 2.978 0a1.533 1.533 0 012.287-.947c1.372.836 2.942-.734 2.106-2.106a1.533 1.533 0 01.947-2.287c1.561-.379 1.561-2.6 0-2.978a1.532 1.532 0 01-.947-2.287c.836-1.372-.734-2.942-2.106-2.106a1.532 1.532 0 01-2.287-.947zM10 13a3 3 0 100-6 3 3 0 000 6z" clip-rule="evenodd" />
+                </svg>
+              </button>
+              <button type="button" id="voice-search" class="text-gray-500 hover:text-indigo-600 mr-3" title="Voice search">
+                <svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                  <path fill-rule="evenodd" d="M7 4a3 3 0 016 0v4a3 3 0 11-6 0V4zm4 10.93A7.001 7.001 0 0017 8a1 1 0 10-2 0A5 5 0 015 8a1 1 0 00-2 0 7.001 7.001 0 006 6.93V17H6a1 1 0 100 2h8a1 1 0 100-2h-3v-2.07z" clip-rule="evenodd" />
                 </svg>
               </button>
             </div>
@@ -37,8 +42,8 @@
           </button>
         </div>
         
-        <!-- Hidden settings panel -->
-        <div id="settings-panel" class="hidden mt-4 bg-white shadow-lg rounded-lg p-4 border border-gray-200 absolute w-full z-10">
+        <!-- Enhanced settings panel -->
+        <div id="settings-panel" class="hidden mt-4 bg-white shadow-lg rounded-lg p-4 border border-gray-200 absolute w-full z-10" data-search-filters-target="panel">
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <!-- Content Type Filter -->
             <div class="filter-group">
@@ -46,7 +51,8 @@
               <%= f.select :model_type, 
                          options_for_select([["All Types", ""]] + SearchService::SEARCHABLE_MODELS.map { |m| [m.name.titleize, m.name] }, params[:model_type]),
                          {}, 
-                         { class: "w-full rounded-md border border-gray-300 py-2 px-3 text-gray-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" } %>
+                         { class: "w-full rounded-md border border-gray-300 py-2 px-3 text-gray-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500", 
+                           data: { action: "change->search-filters#updateFilters" } } %>
             </div>
             
             <!-- Organization Filter -->
@@ -55,7 +61,8 @@
               <%= f.select :organization_id, 
                          options_for_select([["All Organizations", ""]] + Organization.all.map { |o| [o.name, o.id] }, params[:organization_id]),
                          {}, 
-                         { class: "w-full rounded-md border border-gray-300 py-2 px-3 text-gray-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" } %>
+                         { class: "w-full rounded-md border border-gray-300 py-2 px-3 text-gray-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500",
+                           data: { action: "change->search-filters#updateFilters" } } %>
             </div>
             
             <!-- Date Range Filters -->
@@ -64,16 +71,33 @@
               <div class="flex items-center space-x-2">
                 <%= f.date_field :created_after, value: params[:created_after],
                                class: "w-full rounded-md border border-gray-300 py-2 px-3 text-gray-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500",
-                               placeholder: "From" %>
+                               placeholder: "From",
+                               data: { action: "change->search-filters#updateFilters" } %>
                 <span class="text-gray-500">to</span>
                 <%= f.date_field :created_before, value: params[:created_before],
                                class: "w-full rounded-md border border-gray-300 py-2 px-3 text-gray-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500",
-                               placeholder: "To" %>
+                               placeholder: "To",
+                               data: { action: "change->search-filters#updateFilters" } %>
+              </div>
+            </div>
+            
+            <!-- Search Options -->
+            <div class="filter-group">
+              <label class="block text-sm font-medium text-gray-700 mb-1">Search Options</label>
+              <div class="space-y-2">
+                <label class="inline-flex items-center">
+                  <%= f.check_box :semantic_search, checked: params[:semantic_search] != "0", class: "rounded border-gray-300 text-indigo-600 focus:ring-indigo-500 mr-2", data: { action: "change->search-filters#updateFilters" } %>
+                  <span class="text-sm text-gray-700">Use semantic search</span>
+                </label>
+                <label class="inline-flex items-center">
+                  <%= f.check_box :include_archived, checked: params[:include_archived] == "1", class: "rounded border-gray-300 text-indigo-600 focus:ring-indigo-500 mr-2", data: { action: "change->search-filters#updateFilters" } %>
+                  <span class="text-sm text-gray-700">Include archived items</span>
+                </label>
               </div>
             </div>
           </div>
           
-          <!-- Active filters display -->
+          <!-- Enhanced active filters display -->
           <% if params.permit!.except(:controller, :action, :authenticity_token, :term).to_h.keys.any? %>
             <div class="active-filters flex flex-wrap items-center gap-2 mt-4 pt-4 border-t border-gray-100">
               <span class="text-sm text-gray-500">Active filters:</span>
@@ -81,8 +105,17 @@
               <% params.permit!.except(:controller, :action, :authenticity_token, :page, :per_page, :term).to_h.each do |key, value| %>
                 <% next if value.blank? %>
                 <div class="filter-pill bg-indigo-100 text-indigo-800 px-3 py-1 rounded-full text-sm flex items-center">
-                  <%= key.to_s.humanize %>: <%= value.to_s.titleize %>
-                  <%= link_to search_path(params.permit!.except(key)), class: "ml-2 text-indigo-600 hover:text-indigo-800" do %>
+                  <%= key.to_s.humanize %>: 
+                  <% if key.to_s == "model_type" && defined?(SearchService::SEARCHABLE_MODELS) %>
+                    <%= SearchService::SEARCHABLE_MODELS.find { |m| m.name == value }&.name&.titleize || value.to_s.titleize %>
+                  <% elsif key.to_s == "organization_id" && defined?(Organization) %>
+                    <%= Organization.find_by(id: value)&.name || value %>
+                  <% elsif ["true", "false", "1", "0"].include?(value.to_s) %>
+                    <%= value.to_s == "true" || value.to_s == "1" ? "Yes" : "No" %>
+                  <% else %>
+                    <%= value.to_s.titleize %>
+                  <% end %>
+                  <%= link_to search_path(params.permit!.except(key)), class: "ml-2 text-indigo-600 hover:text-indigo-800", data: { action: "click->search-filters#removeFilter" } do %>
                     <svg class="h-3 w-3" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
                       <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd" />
                     </svg>
@@ -90,7 +123,7 @@
                 </div>
               <% end %>
               
-              <%= link_to "Clear all", search_path(term: params[:term]), class: "text-sm text-indigo-600 hover:text-indigo-800 ml-2" %>
+              <%= link_to "Clear all", search_path(term: params[:term]), class: "text-sm text-indigo-600 hover:text-indigo-800 ml-2", data: { action: "click->search-filters#clearAllFilters" } %>
             </div>
           <% end %>
         </div>
@@ -185,6 +218,9 @@
                                             polymorphic_path(semantic_result[:document]),
                                             class: "hover:text-purple-700" %>
                                   </h4>
+                                  <% if semantic_result[:document].respond_to?(:description) && semantic_result[:document].description.present? %>
+                                    <p class="text-xs text-purple-700 mt-1 line-clamp-2"><%= semantic_result[:document].description %></p>
+                                  <% end %>
                                 </div>
                                 <span class="text-xs bg-purple-200 text-purple-800 rounded-full px-2 py-0.5">
                                   <%= number_to_percentage(semantic_result[:similarity] * 100, precision: 0) %>
@@ -193,6 +229,17 @@
                             </div>
                           <% end %>
                         </div>
+                        
+                        <% if @search_results[:semantic_results].count > 4 %>
+                          <div class="mt-2 text-right">
+                            <%= link_to search_path(params.permit!.merge(semantic_only: true)), class: "text-sm text-purple-600 hover:text-purple-800 flex items-center justify-end" do %>
+                              See all <%= @search_results[:semantic_results].count %> semantic matches
+                              <svg class="h-4 w-4 ml-1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd" />
+                              </svg>
+                            <% end %>
+                          </div>
+                        <% end %>
                       </div>
                     <% end %>
                     
@@ -207,21 +254,7 @@
                         </h3>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                           <% items.first(4).each do |item| %>
-                            <div class="border border-gray-200 rounded-lg p-3 bg-white hover:bg-gray-50 transition">
-                              <span class="inline-block text-xs font-medium text-gray-500 mb-1">
-                                <% if item.respond_to?(:updated_at) %>
-                                  Updated <%= time_ago_in_words(item.updated_at) %> ago
-                                <% end %>
-                              </span>
-                              <h4 class="text-sm font-medium text-gray-900 line-clamp-1">
-                                <%= link_to item.respond_to?(:name) ? item.name : (item.respond_to?(:title) ? item.title : item.to_s),
-                                        polymorphic_path(item),
-                                        class: "hover:text-indigo-700" %>
-                              </h4>
-                              <% if item.respond_to?(:description) && item.description.present? %>
-                                <p class="text-xs text-gray-600 mt-1 line-clamp-2"><%= item.description %></p>
-                              <% end %>
-                            </div>
+                            <%= render partial: "search/result_card", locals: { item: item } %>
                           <% end %>
                           
                           <% if items.count > 4 %>
@@ -288,6 +321,19 @@
                   </div>
                 </div>
                 
+                <div class="mt-6 bg-gray-50 rounded-lg p-4">
+                  <h3 class="text-sm font-medium text-gray-700 mb-2">Popular searches</h3>
+                  <div class="flex flex-wrap gap-2">
+                    <% ["project status", "recent uploads", "meeting notes", "team members", "quarterly reports"].each do |suggestion| %>
+                      <button type="button" 
+                              class="px-3 py-1 bg-white border border-gray-300 rounded-full text-xs text-gray-700 hover:bg-gray-100"
+                              onclick="document.querySelector('input[name=term]').value='<%= suggestion %>'; document.querySelector('form.search-form').submit();">
+                        <%= suggestion %>
+                      </button>
+                    <% end %>
+                  </div>
+                </div>
+                
                 <p class="text-xs text-gray-500 mt-4">You can also simply type your search query in the search box above.</p>
               </div>
             </div>
@@ -299,20 +345,23 @@
 </div>
 
 <script>
-  // Handle the settings toggle
-  document.getElementById('settings-toggle').addEventListener('click', function() {
-    const settingsPanel = document.getElementById('settings-panel');
-    settingsPanel.classList.toggle('hidden');
-  });
-  
-  // Close settings when clicking outside
-  document.addEventListener('click', function(event) {
-    const settingsPanel = document.getElementById('settings-panel');
-    const settingsToggle = document.getElementById('settings-toggle');
-    
-    if (!settingsPanel.contains(event.target) && !settingsToggle.contains(event.target)) {
-      settingsPanel.classList.add('hidden');
+  // Additional JavaScript for enhanced features
+  document.addEventListener('DOMContentLoaded', function() {
+    // Add keyboard shortcut hint
+    const searchInput = document.querySelector('input[name=term]');
+    if (searchInput && !searchInput.getAttribute('placeholder').includes('Ctrl+/')) {
+      const isMac = navigator.platform.toUpperCase().indexOf('MAC') >= 0;
+      const shortcutKey = isMac ? '⌘/' : 'Ctrl+/';
+      searchInput.setAttribute('placeholder', searchInput.getAttribute('placeholder') + ` (${shortcutKey})`);
     }
+    
+    // Add global keyboard shortcut
+    document.addEventListener('keydown', function(e) {
+      if ((e.ctrlKey || e.metaKey) && e.key === '/') {
+        e.preventDefault();
+        searchInput.focus();
+      }
+    });
   });
   
   // Handle file upload input change

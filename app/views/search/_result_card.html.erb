@@ -83,4 +83,27 @@
       </span>
     <% end %>
   </div>
+</div><div class="border border-gray-200 rounded-lg p-3 bg-white hover:bg-gray-50 transition">
+  <div class="flex justify-between items-start">
+    <div>
+      <span class="inline-block text-xs font-medium text-gray-500 mb-1">
+        <% if item.respond_to?(:updated_at) %>
+          Updated <%= time_ago_in_words(item.updated_at) %> ago
+        <% end %>
+      </span>
+      <h4 class="text-sm font-medium text-gray-900 line-clamp-1">
+        <%= link_to item.respond_to?(:name) ? item.name : (item.respond_to?(:title) ? item.title : item.to_s),
+                polymorphic_path(item),
+                class: "hover:text-indigo-700" %>
+      </h4>
+      <% if item.respond_to?(:description) && item.description.present? %>
+        <p class="text-xs text-gray-600 mt-1 line-clamp-2"><%= item.description %></p>
+      <% end %>
+    </div>
+    <% if defined?(similarity) && similarity %>
+      <span class="text-xs bg-indigo-100 text-indigo-800 rounded-full px-2 py-0.5">
+        <%= number_to_percentage(similarity * 100, precision: 0) %>
+      </span>
+    <% end %>
+  </div>
 </div>
