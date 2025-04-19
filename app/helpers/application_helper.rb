@@ -77,4 +77,50 @@ module ApplicationHelper
       )
     end
   end
+  
+  def card_for(object, options = {})
+    render 'shared/card', {
+      header: options[:header],
+      title: options[:title] || object.try(:name) || object.try(:title) || "#{object.class.name} ##{object.id}",
+      subtitle: options[:subtitle],
+      content: options[:content],
+      fields: build_card_fields(object, options[:fields]),
+      footer: options[:footer],
+      actions: options[:actions]
+    }
+  end
+  
+  private
+  
+  def build_card_fields(object, fields_config)
+    return [] unless fields_config
+    
+    fields_config.map do |field|
+      if field.is_a?(Hash)
+        field
+      elsif field.is_a?(Symbol) || field.is_a?(String)
+        {
+          label: field.to_s.humanize,
+          value: format_field_value(object, field)
+        }
+      end
+    end.compact
+  end
+  
+  def format_field_value(object, field)
+    value = object.send(field)
+    
+    case value
+    when Time, Date, DateTime
+      value.strftime("%B %d, %Y at %I:%M %p")
+    when TrueClass
+      "Yes"
+    when FalseClass
+      "No"
+    when NilClass
+      "—"
+    else
+      value.to_s
+    end
+  end
 end

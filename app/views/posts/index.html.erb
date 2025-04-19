@@ -1,23 +1,23 @@
-<div class="page-header">
-  <h1>Posts</h1>
-  <% if user_signed_in? %>
-    <%= link_to "New Post", new_post_path, class: "btn btn-primary" %>
-  <% end %>
-</div>
+<div class="container mx-auto px-4 py-8">
+  <p class="text-green-600 mb-4"><%= notice %></p>
 
-<div class="posts-container">
-  <% if @posts.any? %>
+  <div class="flex justify-between items-center mb-6">
+    <h1 class="text-2xl font-bold text-gray-900">Posts</h1>
+    <%= link_to "New post", new_post_path, class: "px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700" %>
+  </div>
+
+  <div id="posts" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
     <% @posts.each do |post| %>
-      <%= render "post", post: post %>
+      <div>
+        <%= card_for post, 
+          fields: [:title, :content, :created_at],
+          actions: [
+            { label: "Show", path: post_path(post), primary: true },
+            { label: "Edit", path: edit_post_path(post) },
+            { label: "Delete", path: post_path(post), method: :delete, data: { confirm: "Are you sure?" } }
+          ]
+        %>
+      </div>
     <% end %>
-  <% else %>
-    <div class="empty-state">
-      <p>No posts yet. Be the first to create a post!</p>
-      <% if user_signed_in? %>
-        <%= link_to "Create Post", new_post_path, class: "btn btn-primary" %>
-      <% else %>
-        <%= link_to "Sign In to Post", new_user_session_path, class: "btn btn-primary" %>
-      <% end %>
-    </div>
-  <% end %>
+  </div>
 </div>

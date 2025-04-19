@@ -1,7 +1,24 @@
-<div class="post-detailed">
-  <%= render "post", post: @post %>
-  
-  <div class="post-navigation">
-    <%= link_to "Back to Posts", posts_path, class: "btn" %>
+<div class="container mx-auto px-4 py-8">
+  <p class="text-green-600 mb-4"><%= notice %></p>
+
+  <div class="max-w-2xl mx-auto">
+    <%= card_for @post,
+      header: "Post Details",
+      title: @post.title,
+      content: simple_format(@post.content),
+      fields: [
+        { label: "Created at", value: @post.created_at.strftime("%B %d, %Y at %I:%M %p") },
+        { label: "Updated at", value: @post.updated_at.strftime("%B %d, %Y at %I:%M %p") }
+      ],
+      footer: render("shared/author_info", author: @post.user) if @post.respond_to?(:user) && @post.user.present?,
+      actions: [
+        { label: "Edit", path: edit_post_path(@post), primary: true },
+        { label: "Back to posts", path: posts_path }
+      ]
+    %>
+    
+    <div class="mt-4">
+      <%= button_to "Delete this post", @post, method: :delete, class: "px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700", data: { confirm: "Are you sure?" } %>
+    </div>
   </div>
 </div>

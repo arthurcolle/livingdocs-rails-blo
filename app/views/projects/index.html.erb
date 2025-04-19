@@ -1,16 +1,26 @@
-<p style="color: green"><%= notice %></p>
+<div class="container mx-auto px-4 py-8">
+  <p class="text-green-600 mb-4"><%= notice %></p>
 
-<% content_for :title, "Projects" %>
+  <% content_for :title, "Projects" %>
 
-<h1>Projects</h1>
+  <div class="flex justify-between items-center mb-6">
+    <h1 class="text-2xl font-bold text-gray-900">Projects</h1>
+    <%= link_to "New project", new_project_path, class: "px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700" %>
+  </div>
 
-<div id="projects">
-  <% @projects.each do |project| %>
-    <%= render project %>
-    <p>
-      <%= link_to "Show this project", project %>
-    </p>
-  <% end %>
+  <div id="projects" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    <% @projects.each do |project| %>
+      <div>
+        <%= card_for project, 
+          title: project.name,
+          subtitle: project.description ? truncate(project.description, length: 100) : nil,
+          fields: [:status, :created_at],
+          actions: [
+            { label: "Show", path: project_path(project), primary: true },
+            { label: "Edit", path: edit_project_path(project) }
+          ]
+        %>
+      </div>
+    <% end %>
+  </div>
 </div>
-
-<%= link_to "New project", new_project_path %>
