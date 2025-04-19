@@ -1,5 +1,10 @@
 import { Controller } from "@hotwired/stimulus"
 
+/**
+ * Autocomplete Controller
+ * 
+ * Handles search input autocomplete functionality
+ */
 export default class extends Controller {
   static targets = ["results"]
   
@@ -92,7 +97,9 @@ export default class extends Controller {
       <a href="/search?term=${encodeURIComponent(term)}" class="suggestion-item block px-4 py-2 hover:bg-blue-50 cursor-pointer">
         <div class="flex items-center">
           <div class="mr-3 text-blue-500">
-            <i class="fas fa-search"></i>
+            <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd" />
+            </svg>
           </div>
           <div>
             <div class="font-medium">Search for "${term}"</div>
@@ -140,18 +147,18 @@ export default class extends Controller {
   
   getIconForType(type) {
     const icons = {
-      Team: '<i class="fas fa-users"></i>',
-      Project: '<i class="fas fa-project-diagram"></i>',
-      LlmModel: '<i class="fas fa-robot"></i>',
-      Organization: '<i class="fas fa-building"></i>',
-      Agent: '<i class="fas fa-user-astronaut"></i>',
-      Prompt: '<i class="fas fa-comment-dots"></i>',
-      KnowledgeBase: '<i class="fas fa-book"></i>',
-      Article: '<i class="fas fa-file-alt"></i>',
-      User: '<i class="fas fa-user"></i>'
+      Team: '<svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path d="M13 6a3 3 0 11-6 0 3 3 0 016 0zM18 8a2 2 0 11-4 0 2 2 0 014 0zM14 15a4 4 0 00-8 0v3h8v-3zM6 8a2 2 0 11-4 0 2 2 0 014 0zM16 18v-3a5.972 5.972 0 00-.75-2.906A3.005 3.005 0 0119 15v3h-3zM4.75 12.094A5.973 5.973 0 004 15v3H1v-3a3 3 0 013.75-2.906z" /></svg>',
+      Project: '<svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path d="M7 3a1 1 0 000 2h6a1 1 0 100-2H7zM4 7a1 1 0 011-1h10a1 1 0 110 2H5a1 1 0 01-1-1zM2 11a2 2 0 012-2h12a2 2 0 012 2v4a2 2 0 01-2 2H4a2 2 0 01-2-2v-4z" /></svg>',
+      LlmModel: '<svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M3 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" clip-rule="evenodd" /></svg>',
+      Organization: '<svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M4 4a2 2 0 012-2h8a2 2 0 012 2v12a1 1 0 110 2h-3a1 1 0 01-1-1v-2a1 1 0 00-1-1H9a1 1 0 00-1 1v2a1 1 0 01-1 1H4a1 1 0 110-2V4zm3 1h2v2H7V5zm2 4H7v2h2V9zm2-4h2v2h-2V5zm2 4h-2v2h2V9z" clip-rule="evenodd" /></svg>',
+      Agent: '<svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd" /></svg>',
+      Prompt: '<svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M18 5v8a2 2 0 01-2 2h-5l-5 4v-4H4a2 2 0 01-2-2V5a2 2 0 012-2h12a2 2 0 012 2zM7 8H5v2h2V8zm2 0h2v2H9V8zm6 0h-2v2h2V8z" clip-rule="evenodd" /></svg>',
+      KnowledgeBase: '<svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path d="M9 4.804A7.968 7.968 0 005.5 4c-1.255 0-2.443.29-3.5.804v10A7.969 7.969 0 015.5 14c1.669 0 3.218.51 4.5 1.385A7.962 7.962 0 0114.5 14c1.255 0 2.443.29 3.5.804v-10A7.968 7.968 0 0014.5 4c-1.255 0-2.443.29-3.5.804V12a1 1 0 11-2 0V4.804z" /></svg>',
+      Article: '<svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4zm2 6a1 1 0 011-1h6a1 1 0 110 2H7a1 1 0 01-1-1zm1 3a1 1 0 100 2h6a1 1 0 100-2H7z" clip-rule="evenodd" /></svg>',
+      User: '<svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd" /></svg>'
     }
     
-    return icons[type] || '<i class="fas fa-file"></i>'
+    return icons[type] || '<svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4z" clip-rule="evenodd" /></svg>'
   }
   
   bindSuggestionEvents() {
@@ -186,96 +193,6 @@ export default class extends Controller {
     }
   }
   
-  disconnect() {
-    document.removeEventListener('click', this.handleClickOutside)
-    clearTimeout(this.debounceTimer)
-  }
-}
- * 
- * Handles search input autocomplete functionality
- */
-export default class extends Controller {
-  static targets = ["results"]
-  
-  connect() {
-    this.resultsVisible = false
-    this.searchTimeout = null
-  }
-  
-  search(event) {
-    const query = event.target.value.trim()
-    
-    // Clear any pending search
-    if (this.searchTimeout) {
-      clearTimeout(this.searchTimeout)
-    }
-    
-    // Hide results if query is empty
-    if (query.length < 2) {
-      this.hideResults()
-      return
-    }
-    
-    // Debounce the search
-    this.searchTimeout = setTimeout(() => {
-      this.fetchResults(query)
-    }, 300)
-  }
-  
-  fetchResults(query) {
-    // In a real app, this would fetch from an API endpoint
-    fetch(`/search/autocomplete?term=${encodeURIComponent(query)}`, {
-      headers: {
-        'Accept': 'application/json',
-        'X-Requested-With': 'XMLHttpRequest'
-      }
-    })
-    .then(response => response.json())
-    .then(data => {
-      this.displayResults(data)
-    })
-    .catch(error => {
-      console.error('Error fetching autocomplete results:', error)
-    })
-  }
-  
-  displayResults(data) {
-    if (!this.hasResultsTarget) return
-    
-    if (data.length === 0) {
-      this.hideResults()
-      return
-    }
-    
-    // Build results HTML
-    const resultsHtml = data.map(item => {
-      return `
-        <a href="${item.url}" class="block p-2 hover:bg-gray-100 dark:hover:bg-gray-700">
-          <div class="text-sm font-medium">${item.title}</div>
-          <div class="text-xs text-gray-500">${item.type}</div>
-        </a>
-      `
-    }).join('')
-    
-    // Update and show results
-    this.resultsTarget.innerHTML = resultsHtml
-    this.showResults()
-  }
-  
-  showResults() {
-    if (!this.hasResultsTarget) return
-    
-    this.resultsTarget.classList.remove('hidden')
-    this.resultsVisible = true
-  }
-  
-  hideResults() {
-    if (!this.hasResultsTarget) return
-    
-    this.resultsTarget.classList.add('hidden')
-    this.resultsVisible = false
-  }
-  
   handleShortcut(event) {
     // Handle keyboard shortcuts
     if (event.key === '/' && (event.ctrlKey || event.metaKey)) {
@@ -284,12 +201,12 @@ export default class extends Controller {
     }
     
     // Handle escape key to close results
-    if (event.key === 'Escape' && this.resultsVisible) {
+    if (event.key === 'Escape' && this.visible) {
       this.hideResults()
     }
     
     // Handle arrow keys for navigation
-    if (this.resultsVisible && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) {
+    if (this.visible && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) {
       event.preventDefault()
       this.navigateResults(event.key === 'ArrowDown' ? 1 : -1)
     }
@@ -314,5 +231,10 @@ export default class extends Controller {
     
     // Focus the new item
     links[index].focus()
+  }
+  
+  disconnect() {
+    document.removeEventListener('click', this.handleClickOutside)
+    clearTimeout(this.debounceTimer)
   }
 }
