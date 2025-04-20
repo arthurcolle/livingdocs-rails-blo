@@ -157,6 +157,7 @@ Rails.application.routes.draw do
   
   # Chatbot UI route
   get '/chat', to: 'chat#index'
+  get '/settings', to: 'settings#index', as: :settings
   
   # Semantic search for models
   get 'semantic_search/:resource', to: 'semantic_search#index', as: :semantic_search
