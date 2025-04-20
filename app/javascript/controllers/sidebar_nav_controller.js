@@ -2,65 +2,73 @@ import { Controller } from "@hotwired/stimulus"
 
 /**
  * Sidebar Navigation Controller
- * 
- * Handles sidebar navigation interactions
+ *
+ * Handles sidebar navigation group expansion/collapse.
  */
 export default class extends Controller {
   connect() {
-    // Set up event delegation for nav groups
-    this.element.addEventListener('click', this.handleNavClick.bind(this))
-    
     // Initialize nav groups based on current page
     this.initializeActiveGroups()
   }
-  
-  handleNavClick(event) {
-    // Only handle clicks on nav group headers that don't have a collapsible controller
-    const navGroupHeader = event.target.closest('.nav-group-header:not([data-action*="collapsible#toggle"])')
-    if (!navGroupHeader) return
-    
-    event.preventDefault()
-    
+
+  /**
+   * Toggles the visibility of the navigation group items when the header is clicked.
+   * Triggered by data-action="click->sidebar-nav#toggle" on the nav-group-header.
+   * @param {Event} event - The click event.
+   */
+  toggle(event) {
+    // event.currentTarget refers to the element with the data-action attribute
+    const navGroupHeader = event.currentTarget
     const navGroup = navGroupHeader.closest('.nav-group')
-    const navGroupItems = navGroup.querySelector('.nav-group-items')
+    const navGroupItems = navGroup?.querySelector('.nav-group-items')
     const toggleIcon = navGroupHeader.querySelector('.toggle-icon')
-    
-    if (!navGroupItems) return
-    
+
+    if (!navGroup || !navGroupItems) {
+      console.warn("Could not find nav group or items for", navGroupHeader)
+      return
+    }
+
     // Toggle visibility
     const isHidden = navGroupItems.classList.contains('hidden')
     navGroupItems.classList.toggle('hidden')
-    
+
     // Update ARIA attributes
-    navGroupHeader.setAttribute('aria-expanded', isHidden)
-    navGroupItems.setAttribute('aria-hidden', !isHidden)
-    
+    navGroupHeader.setAttribute('aria-expanded', String(!isHidden)) // Use String() for attribute values
+    navGroupItems.setAttribute('aria-hidden', String(isHidden))    // Use String() for attribute values
+
     // Rotate icon
     if (toggleIcon) {
-      toggleIcon.classList.toggle('transform')
-      toggleIcon.classList.toggle('rotate-180')
+      // Ensure transform class is present if it's not already
+      if (!toggleIcon.classList.contains('transform')) {
+        toggleIcon.classList.add('transform');
+      }
+      // Toggle the rotation class
+      toggleIcon.classList.toggle('rotate-180', !isHidden) // Add rotate-180 if expanding, remove if collapsing
     }
   }
-  
+
+  /**
+   * Expands the navigation group containing the currently active link on page load.
+   */
   initializeActiveGroups() {
     // Find the active link
     const activeLink = this.element.querySelector('.nav-link.active')
     if (!activeLink) return
-    
+
     // Find its parent nav group
     const navGroup = activeLink.closest('.nav-group')
     if (!navGroup) return
-    
+
     // Expand the group
     const navGroupHeader = navGroup.querySelector('.nav-group-header')
     const navGroupItems = navGroup.querySelector('.nav-group-items')
     const toggleIcon = navGroupHeader?.querySelector('.toggle-icon')
-    
-    if (navGroupHeader && navGroupItems) {
+
+    if (navGroupHeader && navGroupItems && navGroupItems.classList.contains('hidden')) {
       navGroupItems.classList.remove('hidden')
-      navGroupHeader.setAttribute('aria-expanded', true)
-      navGroupItems.setAttribute('aria-hidden', false)
-      
+      navGroupHeader.setAttribute('aria-expanded', 'true')
+      navGroupItems.setAttribute('aria-hidden', 'false')
+
       if (toggleIcon) {
         toggleIcon.classList.add('transform', 'rotate-180')
       }
