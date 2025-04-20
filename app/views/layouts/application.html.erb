@@ -32,56 +32,55 @@
   
   <body>
     <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:z-50 focus:top-0 focus:left-0 p-2 bg-blue-600 text-white">Skip to main content</a>
-    <nav aria-label="Primary navigation" class="bg-white border-b border-gray-200 w-full z-40">
-      <div class="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex items-center h-20">
-          <!-- Logo -->
-          <div class="flex-shrink-0 flex items-center">
-            <%= link_to root_path, aria: { label: "Home" } do %>
-              <img class="h-16 w-16" src="/icon.png" alt="Site Logo" />
-            <% end %>
+    <nav aria-label="Sidebar" class="fixed top-0 left-0 h-full w-64 bg-[#233237] text-white flex flex-col z-50 shadow-lg rounded-r-2xl">
+      <div class="flex flex-col flex-1">
+        <div class="flex items-center gap-3 px-6 py-8">
+          <div class="bg-white/10 rounded-full p-2">
+            <i class="fas fa-user-circle text-3xl"></i>
           </div>
-          <!-- Desktop Menu -->
-          <div class="hidden md:flex md:ml-8 md:space-x-8">
-            <%= link_to "Dashboard", root_path, class: "inline-flex items-center px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:bg-gray-100 hover:text-indigo-700 transition" %>
-            <%= link_to "Posts", posts_path, class: "inline-flex items-center px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:bg-gray-100 hover:text-indigo-700 transition" %>
-            <%= link_to "Articles", articles_path, class: "inline-flex items-center px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:bg-gray-100 hover:text-indigo-700 transition" %>
-            <%= link_to "Prompts", prompts_path, class: "inline-flex items-center px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:bg-gray-100 hover:text-indigo-700 transition" %>
-            <%= link_to "Agents", agents_path, class: "inline-flex items-center px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:bg-gray-100 hover:text-indigo-700 transition" %>
-            <%= link_to "Users", users_path, class: "inline-flex items-center px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:bg-gray-100 hover:text-indigo-700 transition" %>
-            <% if user_signed_in? && current_user.admin? %>
-              <%= link_to "Admin", admin_dashboard_path, class: "inline-flex items-center px-3 py-2 rounded-md text-base font-medium text-pink-700 bg-pink-100 hover:bg-pink-200 transition" %>
-            <% end %>
-          </div>
-          <!-- Mobile Toggle -->
-          <div class="flex items-center md:hidden ml-auto">
-            <button id="mobile-menu-toggle" aria-label="Toggle menu" aria-controls="mobile-menu" aria-expanded="false" type="button"
-              class="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-indigo-500">
-              <svg id="mobile-menu-icon-open" class="h-8 w-8 block" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-              </svg>
-              <svg id="mobile-menu-icon-close" class="h-8 w-8 hidden" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-              </svg>
-            </button>
-          </div>
+          <span class="font-semibold text-lg tracking-wide">Dashboard</span>
         </div>
-      </div>
-      <!-- Mobile Menu -->
-      <div id="mobile-menu" class="md:hidden hidden transition-all duration-200 bg-white border-b border-gray-200">
-        <div class="pt-2 pb-3 space-y-1 px-4">
-          <%= link_to "Dashboard", root_path, class: "block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:bg-gray-100 hover:text-indigo-700 transition" %>
-          <%= link_to "Posts", posts_path, class: "block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:bg-gray-100 hover:text-indigo-700 transition" %>
-          <%= link_to "Articles", articles_path, class: "block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:bg-gray-100 hover:text-indigo-700 transition" %>
-          <%= link_to "Prompts", prompts_path, class: "block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:bg-gray-100 hover:text-indigo-700 transition" %>
-          <%= link_to "Agents", agents_path, class: "block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:bg-gray-100 hover:text-indigo-700 transition" %>
-          <%= link_to "Users", users_path, class: "block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:bg-gray-100 hover:text-indigo-700 transition" %>
-          <% if user_signed_in? && current_user.admin? %>
-            <%= link_to "Admin", admin_dashboard_path, class: "block px-3 py-2 rounded-md text-base font-medium text-pink-700 bg-pink-100 hover:bg-pink-200 transition" %>
+        <ul class="flex-1 space-y-1 px-2">
+          <li>
+            <%= link_to root_path, class: "flex items-center gap-3 px-4 py-3 rounded-lg font-medium transition bg-white/10 text-white" do %>
+              <i class="fas fa-home text-xl"></i>
+              <span>Home</span>
+            <% end %>
+          </li>
+          <li>
+            <%= link_to projects_path, class: "flex items-center gap-3 px-4 py-3 rounded-lg font-medium transition hover:bg-white/10 hover:text-white" do %>
+              <i class="fas fa-folder-open text-xl"></i>
+              <span>Projects</span>
+            <% end %>
+          </li>
+          <li>
+            <%= link_to tasks_path, class: "flex items-center gap-3 px-4 py-3 rounded-lg font-medium transition hover:bg-white/10 hover:text-white" do %>
+              <i class="fas fa-tasks text-xl"></i>
+              <span>Tasks</span>
+            <% end %>
+          </li>
+          <li>
+            <%= link_to reports_path, class: "flex items-center gap-3 px-4 py-3 rounded-lg font-medium transition hover:bg-white/10 hover:text-white" do %>
+              <i class="fas fa-chart-bar text-xl"></i>
+              <span>Reports</span>
+            <% end %>
+          </li>
+          <li>
+            <%= link_to settings_path, class: "flex items-center gap-3 px-4 py-3 rounded-lg font-medium transition hover:bg-white/10 hover:text-white" do %>
+              <i class="fas fa-cog text-xl"></i>
+              <span>Settings</span>
+            <% end %>
+          </li>
+        </ul>
+        <div class="mt-auto px-6 py-6">
+          <%= link_to "#", class: "flex items-center gap-3 px-4 py-3 rounded-lg font-medium transition bg-white/5 hover:bg-white/10 text-white" do %>
+            <i class="fas fa-arrow-up text-xl"></i>
+            <span>Upgrade</span>
           <% end %>
         </div>
       </div>
     </nav>
+    <div class="ml-64">
     <div class="app-container flex flex-row min-h-screen">
       <aside class="sidebar static w-64 bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-800 flex-shrink-0" aria-label="Main navigation">
         <div class="sidebar-header px-4 py-4 flex items-center justify-between">
