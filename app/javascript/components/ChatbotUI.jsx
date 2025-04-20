@@ -3,8 +3,8 @@ import React, { useState } from 'react';
 // For Rails integration, we'll modify this to work with react-rails
 
 // Placeholder icons - replace with actual icons from a library like lucide-react
-const ChevronRight = () => <span>&gt;</span>;
-const ChevronDown = () => <span>v</span>;
+const ChevronRight = () => <span>&gt;</span>; // Icon for collapsed state
+const ChevronDown = () => <span>v</span>;   // Icon for expanded state
 
 const ChatbotUI = () => {
   const [sidebarOpen, setSidebarOpen] = useState(true);
@@ -22,18 +22,18 @@ const ChatbotUI = () => {
 
   const handleSend = () => {
     if (inputValue.trim() === '') return;
-    
+
     // Add user message
     setMessages([...messages, { id: messages.length + 1, content: inputValue, sender: "user" }]);
     setInputValue('');
-    
+
     // Simulate bot response
     setIsLoading(true);
     setTimeout(() => {
-      setMessages(prev => [...prev, { 
-        id: prev.length + 1, 
-        content: "I'm a bot response to your message. This is just a placeholder example.", 
-        sender: "bot" 
+      setMessages(prev => [...prev, {
+        id: prev.length + 1,
+        content: "I'm a bot response to your message. This is just a placeholder example.",
+        sender: "bot"
       }]);
       setIsLoading(false);
     }, 1000);
@@ -51,7 +51,7 @@ const ChatbotUI = () => {
     { id: 'Conversations', icon: '📋', children: [
         { id: 'Chat', icon: '💬' },
         { id: 'History', icon: '📜' },
-      ] 
+      ]
     },
     { id: 'Prompts', icon: '✨' },
     { id: 'Agents', icon: '👥' },
@@ -69,18 +69,21 @@ const ChatbotUI = () => {
       // Toggle expansion state for parent items
       setExpandedSections(prev => ({
         ...prev,
-        [sectionId]: !prev[sectionId]
+        [sectionId]: !prev[sectionId] // Toggle boolean value (undefined becomes true)
       }));
     } else {
       // Set active section for leaf items
       setActiveSection(sectionId);
+      // Optional: Collapse other expanded sections if needed
+      // setExpandedSections({}); // Uncomment to collapse others when a leaf is clicked
     }
   };
 
   // Recursive function to render sidebar items
   const renderSidebarItem = (item, level = 0) => {
     const hasChildren = item.children && item.children.length > 0;
-    const isExpanded = expandedSections[item.id];
+    // Use !! to ensure isExpanded is always a boolean (true/false)
+    const isExpanded = !!expandedSections[item.id];
     const isActive = activeSection === item.id;
 
     return (
@@ -90,23 +93,26 @@ const ChatbotUI = () => {
           style={{ paddingLeft: `${0.75 + level * 1}rem` }} // Indentation for levels
           className={`w-full flex items-center justify-between px-3 py-2 my-1 rounded-md text-sm ${
             isActive && !hasChildren
-              ? 'bg-gray-100 text-gray-900 font-medium' 
+              ? 'bg-gray-100 text-gray-900 font-medium'
               : 'text-gray-600 hover:bg-gray-50'
           }`}
         >
           <div className="flex items-center">
             <span className="mr-3">{item.icon}</span>
+            {/* Only show text if sidebar is open */}
             {sidebarOpen && <span>{item.id}</span>}
           </div>
+          {/* Show chevron only if sidebar is open and item has children */}
           {sidebarOpen && hasChildren && (
             <span className="text-gray-400">
+              {/* Dynamically render the correct icon based on isExpanded state */}
               {isExpanded ? <ChevronDown /> : <ChevronRight />}
             </span>
           )}
         </button>
-        {/* Render children if expanded and sidebar is open */}
+        {/* Render children if sidebar is open, item has children, and is expanded */}
         {sidebarOpen && hasChildren && isExpanded && (
-          <div className="pl-4"> {/* Optional: Add padding for nested group */}
+          <div className="pl-4"> {/* Indentation for nested items */}
             {item.children.map(child => renderSidebarItem(child, level + 1))}
           </div>
         )}
@@ -120,20 +126,20 @@ const ChatbotUI = () => {
       <div className={`bg-white border-r border-gray-200 transition-all duration-300 flex flex-col ${sidebarOpen ? 'w-64' : 'w-16'}`}>
         <div className="p-4 border-b border-gray-200 flex items-center justify-between">
           {sidebarOpen && <h1 className="font-semibold text-lg">Dashboard</h1>}
-          <button 
-            onClick={toggleSidebar} 
+          <button
+            onClick={toggleSidebar}
             className="p-2 rounded-md hover:bg-gray-100"
           >
             ☰ {/* Placeholder for Menu icon */}
           </button>
         </div>
-        
+
         <div className="flex-1 overflow-y-auto">
           <nav className="p-2">
             {sidebarSections.map(section => renderSidebarItem(section))}
           </nav>
         </div>
-        
+
         <div className="p-4 border-t border-gray-200">
           <button className="flex items-center text-gray-600 hover:text-gray-900 w-full px-3 py-2 rounded-md text-sm">
             ⚙️ {/* Placeholder for Settings icon */}
@@ -141,7 +147,7 @@ const ChatbotUI = () => {
           </button>
         </div>
       </div>
-      
+
       {/* Main Content */}
       <div className="flex-1 flex flex-col overflow-hidden">
         {/* Header */}
@@ -156,13 +162,13 @@ const ChatbotUI = () => {
               <span className="absolute left-3 top-2.5 text-gray-400">🔍</span> {/* Placeholder for Search icon */}
             </div>
           </div>
-          
+
           <button className="ml-4 bg-blue-600 text-white px-4 py-2 rounded-md flex items-center hover:bg-blue-700">
             <span>+</span>
             <span className="ml-2">New Chat</span>
           </button>
         </header>
-        
+
         {/* Chat Area */}
         <div className="flex-1 overflow-y-auto p-4 bg-gray-50">
           <div className="max-w-3xl mx-auto">
@@ -170,8 +176,8 @@ const ChatbotUI = () => {
               <div
                 key={message.id}
                 className={`mb-4 p-4 rounded-lg max-w-md ${
-                  message.sender === 'user' 
-                    ? 'bg-blue-600 text-white ml-auto' 
+                  message.sender === 'user'
+                    ? 'bg-blue-600 text-white ml-auto'
                     : 'bg-white text-gray-800 border border-gray-200'
                 }`}
               >
@@ -186,7 +192,7 @@ const ChatbotUI = () => {
             )}
           </div>
         </div>
-        
+
         {/* Input Area */}
         <div className="bg-white border-t border-gray-200 p-4">
           <div className="max-w-3xl mx-auto">
