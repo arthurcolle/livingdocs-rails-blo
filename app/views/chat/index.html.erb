@@ -1,1 +1,123 @@
-<%= react_component("ChatbotUI") %>
+<div class="flex h-screen bg-gray-50 text-gray-900 overflow-hidden">
+  <!-- Sidebar -->
+  <div class="bg-white border-r border-gray-200 transition-all duration-300 flex flex-col w-64">
+    <div class="p-4 border-b border-gray-200 flex items-center justify-between">
+      <h1 class="font-semibold text-lg">Dashboard</h1>
+      <button class="p-2 rounded-md hover:bg-gray-100">
+        ☰ <!-- Menu icon -->
+      </button>
+    </div>
+
+    <div class="flex-1 overflow-y-auto">
+      <nav class="p-2">
+        <div class="mb-4">
+          <button class="w-full flex items-center justify-between px-3 py-2 my-1 rounded-md text-sm bg-gray-100 text-gray-900 font-medium">
+            <div class="flex items-center">
+              <span class="mr-3">📋</span>
+              <span>Conversations</span>
+            </div>
+            <span class="text-gray-400">v</span>
+          </button>
+          <div class="pl-4">
+            <button class="w-full flex items-center px-3 py-2 my-1 rounded-md text-sm text-gray-600 hover:bg-gray-50">
+              <span class="mr-3">💬</span>
+              <span>Chat</span>
+            </button>
+            <button class="w-full flex items-center px-3 py-2 my-1 rounded-md text-sm text-gray-600 hover:bg-gray-50">
+              <span class="mr-3">📜</span>
+              <span>History</span>
+            </button>
+          </div>
+        </div>
+        
+        <button class="w-full flex items-center justify-between px-3 py-2 my-1 rounded-md text-sm text-gray-600 hover:bg-gray-50">
+          <div class="flex items-center">
+            <span class="mr-3">✨</span>
+            <span>Prompts</span>
+          </div>
+        </button>
+        
+        <button class="w-full flex items-center justify-between px-3 py-2 my-1 rounded-md text-sm text-gray-600 hover:bg-gray-50">
+          <div class="flex items-center">
+            <span class="mr-3">👥</span>
+            <span>Agents</span>
+          </div>
+        </button>
+        
+        <button class="w-full flex items-center justify-between px-3 py-2 my-1 rounded-md text-sm text-gray-600 hover:bg-gray-50">
+          <div class="flex items-center">
+            <span class="mr-3">🧠</span>
+            <span>Knowledge</span>
+          </div>
+          <span class="text-gray-400">></span>
+        </button>
+        
+        <button class="w-full flex items-center justify-between px-3 py-2 my-1 rounded-md text-sm text-gray-600 hover:bg-gray-50">
+          <div class="flex items-center">
+            <span class="mr-3">📁</span>
+            <span>Projects</span>
+          </div>
+        </button>
+      </nav>
+    </div>
+
+    <div class="p-4 border-t border-gray-200">
+      <button class="flex items-center text-gray-600 hover:text-gray-900 w-full px-3 py-2 rounded-md text-sm">
+        ⚙️ <!-- Settings icon -->
+        <span class="ml-3">Settings</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="flex-1 flex flex-col overflow-hidden">
+    <!-- Header -->
+    <header class="bg-white border-b border-gray-200 p-4 flex items-center justify-between">
+      <div class="flex items-center w-full max-w-md">
+        <div class="relative w-full">
+          <input
+            type="text"
+            placeholder="Search..."
+            class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
+          <span class="absolute left-3 top-2.5 text-gray-400">🔍</span> <!-- Search icon -->
+        </div>
+      </div>
+
+      <button class="ml-4 bg-blue-600 text-white px-4 py-2 rounded-md flex items-center hover:bg-blue-700">
+        <span>+</span>
+        <span class="ml-2">New Chat</span>
+      </button>
+    </header>
+
+    <!-- Chat Area -->
+    <div class="flex-1 overflow-y-auto p-4 bg-gray-50">
+      <div class="max-w-3xl mx-auto">
+        <div class="mb-4 p-4 rounded-lg max-w-md bg-white text-gray-800 border border-gray-200">
+          <p>Hello! How can I help you today?</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Input Area -->
+    <div class="bg-white border-t border-gray-200 p-4">
+      <div class="max-w-3xl mx-auto">
+        <div class="relative">
+          <textarea
+            placeholder="Type your message..."
+            class="w-full pl-4 pr-12 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+            rows="3"
+          ></textarea>
+          <button
+            class="absolute right-3 bottom-3 p-2 rounded-full bg-blue-600 text-white hover:bg-blue-700 disabled:bg-blue-300"
+          >
+            ➤ <!-- Send icon -->
+          </button>
+        </div>
+        <p class="mt-2 text-xs text-gray-500 text-center">
+          AI may produce inaccurate information about people, places, or facts.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
