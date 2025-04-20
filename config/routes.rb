@@ -32,24 +32,12 @@ Rails.application.routes.draw do
       get 'media'
     end
   end
-  resources :api_keys
-  resources :llm_models
-  resources :api_usages
-  resources :ledger_credits
-  resources :ledger_debits
-  resources :ledger_entries
-  resources :ledger_accounts
-  resources :activity_logs
-  resources :article_taggings
-  resources :tags
-  resources :timeline_events
-  resources :comments
-  resources :articles
-  resources :knowledge_bases
-  resources :projects
-  resources :teams
-  resources :organizations
-  resources :posts
+
+  resources :api_keys, :llm_models, :api_usages,
+            :ledger_credits, :ledger_debits, :ledger_entries, :ledger_accounts,
+            :activity_logs, :article_taggings, :tags, :timeline_events, :comments,
+            :articles, :knowledge_bases, :projects, :teams, :organizations, :posts
+
   resources :prompts do
     member do
       get 'run'
