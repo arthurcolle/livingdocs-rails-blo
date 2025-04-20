@@ -47,10 +47,12 @@ Rails.application.routes.draw do
   devise_for :admin_users, ActiveAdmin::Devise.config
   ActiveAdmin.routes(self)
   # Devise routes with OmniAuth callbacks
-  devise_for :users, controllers: { omniauth_callbacks: 'users/omniauth_callbacks' }
+  devise_for :users, skip: :sessions, controllers: { omniauth_callbacks: 'users/omniauth_callbacks' }
   # Remove the next line to avoid route name conflicts with Devise
   # resources :users
-
+  
+  resources :reports, only: [:index]
+  
   # Agent routes
   resources :agents do
     member do
