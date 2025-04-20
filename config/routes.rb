@@ -8,7 +8,7 @@ Rails.application.routes.draw do
   resources :webhook_events
   resources :webhooks
   resources :audit_logs
-  resources :user_sessions
+  
   resources :user_settings
   resources :navbar_permissions
   resources :navbar_groups
