@@ -1,6 +1,26 @@
 require 'sidekiq/web'
 
 Rails.application.routes.draw do
+  resources :feature_flags
+  resources :announcements
+  resources :integration_settings
+  resources :integrations
+  resources :webhook_events
+  resources :webhooks
+  resources :audit_logs
+  resources :user_sessions
+  resources :user_settings
+  resources :navbar_permissions
+  resources :navbar_groups
+  resources :navbar_items
+  resources :notification_deliveries
+  resources :notification_preferences
+  resources :notifications
+  resources :task_recurrences
+  resources :task_templates
+  resources :task_dependencies
+  resources :task_assignments
+  resources :tasks
   resources :file_uploads do
     member do
       get 'download'
