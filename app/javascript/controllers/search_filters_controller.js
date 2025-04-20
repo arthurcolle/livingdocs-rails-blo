@@ -1,15 +1,63 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["panel", "searchInput"]
+  static targets = ["panel", "searchInput", "voiceButton"]
   
   connect() {
     this.setupSearchAnimation()
     this.setupKeyboardShortcuts()
+    
+    // Use a bound method reference to avoid memory leaks
+    this.boundHandleOutsideClick = this.handleOutsideClick.bind(this)
+    document.addEventListener('click', this.boundHandleOutsideClick)
+    
+    // Initialize voice recognition if available
+    this.initVoiceRecognition()
   }
   
-  toggleFilters() {
-    this.panelTarget.classList.toggle("hidden")
+  disconnect() {
+    // Clean up event listeners to prevent memory leaks
+    document.removeEventListener('click', this.boundHandleOutsideClick)
+  }
+  
+  toggleFilters(event) {
+    if (event) event.preventDefault()
+    
+    const isHidden = this.panelTarget.classList.contains('hidden')
+    
+    // Toggle visibility
+    this.panelTarget.classList.toggle('hidden')
+    
+    // Update ARIA attributes
+    this.panelTarget.setAttribute('aria-hidden', !isHidden)
+    if (event && event.currentTarget) {
+      event.currentTarget.setAttribute('aria-expanded', isHidden)
+    }
+    
+    // Position the panel properly
+    if (!isHidden) return
+    
+    const searchForm = document.querySelector('.search-form')
+    if (searchForm) {
+      const formRect = searchForm.getBoundingClientRect()
+      this.panelTarget.style.width = `${formRect.width}px`
+      this.panelTarget.style.left = `${formRect.left}px`
+    }
+  }
+  
+  handleOutsideClick(event) {
+    // Get the toggle button by its data attribute
+    const settingsToggle = document.querySelector('[data-action*="search-filters#toggleFilters"]')
+    
+    if (this.hasPanelTarget && 
+        !this.panelTarget.classList.contains('hidden') && 
+        !this.panelTarget.contains(event.target) && 
+        settingsToggle && 
+        !settingsToggle.contains(event.target)) {
+      this.panelTarget.classList.add('hidden')
+      this.panelTarget.setAttribute('aria-hidden', true)
+      settingsToggle.setAttribute('aria-expanded', false)
+    }
   }
   
   clearAllFilters(event) {
@@ -35,7 +83,13 @@ export default class extends Controller {
   
   updateFilters(event) {
     // Auto-submit when filters change
-    this.element.requestSubmit()
+    if (this.submitTimeout) {
+      clearTimeout(this.submitTimeout)
+    }
+    
+    this.submitTimeout = setTimeout(() => {
+      this.element.requestSubmit()
+    }, 300)
   }
   
   setupSearchAnimation() {
@@ -62,6 +116,12 @@ export default class extends Controller {
     // Submit on Enter
     if (event.key === 'Enter') {
       this.element.requestSubmit()
+    }
+    
+    // Handle escape key to close filters panel
+    if (event.key === 'Escape' && !this.panelTarget.classList.contains('hidden')) {
+      this.panelTarget.classList.add('hidden')
+      document.querySelector('[data-action*="search-filters#toggleFilters"]')?.setAttribute('aria-expanded', 'false')
     }
   }
   
@@ -108,13 +168,47 @@ export default class extends Controller {
       loadingMessage.remove()
     }
   }
+  
+  initVoiceRecognition() {
+    if (!this.hasVoiceButtonTarget) return
+    
+    // Check if browser supports speech recognition
+    if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition
+      this.recognition = new SpeechRecognition()
+      
+      this.recognition.continuous = false
+      this.recognition.interimResults = false
+      
+      this.voiceButtonTarget.addEventListener('click', this.startVoiceRecognition.bind(this))
+      
+      this.recognition.onresult = this.handleVoiceResult.bind(this)
+      this.recognition.onend = this.endVoiceRecognition.bind(this)
+      this.recognition.onerror = this.endVoiceRecognition.bind(this)
+    } else {
+      // Hide the button if speech recognition is not supported
+      this.voiceButtonTarget.classList.add('hidden')
+    }
+  }
+  
+  startVoiceRecognition() {
+    // Visual feedback that recording is starting
+    this.voiceButtonTarget.classList.add('text-red-500', 'animate-pulse')
+    this.recognition.start()
+  }
+  
+  handleVoiceResult(event) {
+    const transcript = event.results[0][0].transcript
+    if (this.hasSearchInputTarget) {
+      this.searchInputTarget.value = transcript
+      this.element.requestSubmit()
+    }
+  }
+  
+  endVoiceRecognition() {
+    // Remove visual feedback
+    if (this.hasVoiceButtonTarget) {
+      this.voiceButtonTarget.classList.remove('text-red-500', 'animate-pulse')
+    }
+  }
 }
-
-// Add this to your CSS (application.css or similar)
-// @keyframes highlight {
-//   0% { opacity: 0.8; }
-//   100% { opacity: 0; }
-// }
-// .animate-highlight {
-//   animation: highlight 2s ease-out forwards;
-// }

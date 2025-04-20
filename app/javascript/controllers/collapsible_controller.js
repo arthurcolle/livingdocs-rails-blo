@@ -6,7 +6,7 @@ import { Controller } from "@hotwired/stimulus"
  * Handles expanding and collapsing sections with proper ARIA attributes
  */
 export default class extends Controller {
-  static targets = ["content"]
+  static targets = ["content", "icon"]
   
   connect() {
     // Set initial state based on aria-expanded attribute
@@ -36,17 +36,25 @@ export default class extends Controller {
     
     // Find the content element
     const contentId = button.getAttribute('aria-controls')
-    const content = contentId ? document.getElementById(contentId) : this.contentTarget
+    const content = contentId ? document.getElementById(contentId) : this.hasContentTarget ? this.contentTarget : null
+    
+    if (!content) return
     
     // Show the content
     content.classList.remove('hidden')
     content.setAttribute('aria-hidden', 'false')
     
     // Rotate the icon
-    const icon = button.querySelector('.toggle-icon')
+    const icon = this.hasIconTarget ? this.iconTarget : button.querySelector('.toggle-icon')
     if (icon) {
       icon.classList.add('transform', 'rotate-180')
     }
+    
+    // Dispatch custom event
+    this.element.dispatchEvent(new CustomEvent('collapsible:expanded', { 
+      bubbles: true,
+      detail: { id: this.element.id }
+    }))
   }
   
   collapse(button = this.element.querySelector('[aria-expanded]')) {
@@ -56,16 +64,24 @@ export default class extends Controller {
     
     // Find the content element
     const contentId = button.getAttribute('aria-controls')
-    const content = contentId ? document.getElementById(contentId) : this.contentTarget
+    const content = contentId ? document.getElementById(contentId) : this.hasContentTarget ? this.contentTarget : null
+    
+    if (!content) return
     
     // Hide the content
     content.classList.add('hidden')
     content.setAttribute('aria-hidden', 'true')
     
     // Reset the icon
-    const icon = button.querySelector('.toggle-icon')
+    const icon = this.hasIconTarget ? this.iconTarget : button.querySelector('.toggle-icon')
     if (icon) {
-      icon.classList.remove('transform', 'rotate-180')
+      icon.classList.remove('rotate-180')
     }
+    
+    // Dispatch custom event
+    this.element.dispatchEvent(new CustomEvent('collapsible:collapsed', { 
+      bubbles: true,
+      detail: { id: this.element.id }
+    }))
   }
 }

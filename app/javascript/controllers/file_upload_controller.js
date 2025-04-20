@@ -56,6 +56,7 @@ export default class extends Controller {
   }
   
   handleFileInputChange(event) {
+    event.preventDefault()
     this.handleFiles(event.target.files)
   }
   
@@ -149,7 +150,13 @@ export default class extends Controller {
   }
   
   processUpload(event) {
+    event.preventDefault()
     const button = event.currentTarget
+    
+    // Check if there are files to upload
+    if (this.fileCount === 0) {
+      return
+    }
     
     // Show loading state
     button.innerHTML = `
@@ -161,7 +168,11 @@ export default class extends Controller {
     `
     button.disabled = true
     
-    // In a real app, you would submit the files to your server using FormData
+    // Get all files from the list
+    const fileItems = this.fileListTarget.querySelectorAll('.file-item')
+    const formData = new FormData()
+    
+    // In a real app, you would add files to FormData and submit to server
     // For demo purposes, we'll just simulate a successful upload
     setTimeout(() => {
       if (this.hasUploadQueueTarget) {

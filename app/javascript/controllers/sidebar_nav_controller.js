@@ -21,9 +21,9 @@ export default class extends Controller {
   toggle(event) {
     // event.currentTarget refers to the element with the data-action attribute
     const navGroupHeader = event.currentTarget
-    const navGroup = navGroupHeader.closest('[data-sidebar-nav-target="navGroup"]')
-    const navGroupItems = navGroup?.querySelector('[data-sidebar-nav-target="navGroupItems"]')
-    const toggleIcon = navGroupHeader.querySelector('[data-sidebar-nav-target="toggleIcon"]')
+    const navGroup = navGroupHeader.closest('.nav-group')
+    const navGroupItems = navGroup?.querySelector('.nav-group-items')
+    const toggleIcon = navGroupHeader.querySelector('.toggle-icon')
 
     if (!navGroup || !navGroupItems) {
       return
@@ -59,15 +59,15 @@ export default class extends Controller {
     }
 
     // Find its parent nav group
-    const navGroup = activeLink.closest('[data-sidebar-nav-target="navGroup"]')
+    const navGroup = activeLink.closest('.nav-group')
     if (!navGroup) {
       return;
     }
 
     // Expand the group
-    const navGroupHeader = navGroup.querySelector('[aria-controls]')
-    const navGroupItems = navGroup.querySelector('[data-sidebar-nav-target="navGroupItems"]')
-    const toggleIcon = navGroupHeader?.querySelector('[data-sidebar-nav-target="toggleIcon"]')
+    const navGroupHeader = navGroup.querySelector('.nav-group-header')
+    const navGroupItems = navGroup.querySelector('.nav-group-items')
+    const toggleIcon = navGroupHeader?.querySelector('.toggle-icon')
 
     if (navGroupHeader && navGroupItems && navGroupItems.classList.contains('hidden')) {
       navGroupItems.classList.remove('hidden')
