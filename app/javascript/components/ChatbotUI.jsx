@@ -2,9 +2,14 @@ import React, { useState } from 'react';
 // Note: Icons will need to be installed via npm after setting up jsbundling or esbuild
 // For Rails integration, we'll modify this to work with react-rails
 
+// Placeholder icons - replace with actual icons from a library like lucide-react
+const ChevronRight = () => <span>&gt;</span>;
+const ChevronDown = () => <span>v</span>;
+
 const ChatbotUI = () => {
   const [sidebarOpen, setSidebarOpen] = useState(true);
-  const [activeSection, setActiveSection] = useState('Conversations');
+  const [activeSection, setActiveSection] = useState('Chat'); // Default to a leaf node if possible
+  const [expandedSections, setExpandedSections] = useState({}); // State to track expanded sections
   const [messages, setMessages] = useState([
     { id: 1, content: "Hello! How can I help you today?", sender: "bot" }
   ]);
@@ -41,16 +46,73 @@ const ChatbotUI = () => {
     }
   };
 
-  // For now, we'll use placeholder icons until we integrate lucide-react
+  // Hierarchical sidebar structure
   const sidebarSections = [
-    { id: 'Conversations', icon: '📋' },
+    { id: 'Conversations', icon: '📋', children: [
+        { id: 'Chat', icon: '💬' },
+        { id: 'History', icon: '📜' },
+      ] 
+    },
     { id: 'Prompts', icon: '✨' },
     { id: 'Agents', icon: '👥' },
+    { id: 'Knowledge', icon: '🧠', children: [
+        { id: 'Collections', icon: '📚' },
+        { id: 'Datasets', icon: '🗃️' },
+        { id: 'Media Library', icon: '🎬' }
+      ]
+    },
     { id: 'Projects', icon: '📁' },
-    { id: 'Collections', icon: '📚' },
-    { id: 'Datasets', icon: '🗃️' },
-    { id: 'Media Library', icon: '🎬' }
   ];
+
+  const handleSectionClick = (sectionId, hasChildren) => {
+    if (hasChildren) {
+      // Toggle expansion state for parent items
+      setExpandedSections(prev => ({
+        ...prev,
+        [sectionId]: !prev[sectionId]
+      }));
+    } else {
+      // Set active section for leaf items
+      setActiveSection(sectionId);
+    }
+  };
+
+  // Recursive function to render sidebar items
+  const renderSidebarItem = (item, level = 0) => {
+    const hasChildren = item.children && item.children.length > 0;
+    const isExpanded = expandedSections[item.id];
+    const isActive = activeSection === item.id;
+
+    return (
+      <React.Fragment key={item.id}>
+        <button
+          onClick={() => handleSectionClick(item.id, hasChildren)}
+          style={{ paddingLeft: `${0.75 + level * 1}rem` }} // Indentation for levels
+          className={`w-full flex items-center justify-between px-3 py-2 my-1 rounded-md text-sm ${
+            isActive && !hasChildren
+              ? 'bg-gray-100 text-gray-900 font-medium' 
+              : 'text-gray-600 hover:bg-gray-50'
+          }`}
+        >
+          <div className="flex items-center">
+            <span className="mr-3">{item.icon}</span>
+            {sidebarOpen && <span>{item.id}</span>}
+          </div>
+          {sidebarOpen && hasChildren && (
+            <span className="text-gray-400">
+              {isExpanded ? <ChevronDown /> : <ChevronRight />}
+            </span>
+          )}
+        </button>
+        {/* Render children if expanded and sidebar is open */}
+        {sidebarOpen && hasChildren && isExpanded && (
+          <div className="pl-4"> {/* Optional: Add padding for nested group */}
+            {item.children.map(child => renderSidebarItem(child, level + 1))}
+          </div>
+        )}
+      </React.Fragment>
+    );
+  };
 
   return (
     <div className="flex h-screen bg-gray-50 text-gray-900 overflow-hidden">
@@ -62,32 +124,19 @@ const ChatbotUI = () => {
             onClick={toggleSidebar} 
             className="p-2 rounded-md hover:bg-gray-100"
           >
-            ☰
+            ☰ {/* Placeholder for Menu icon */}
           </button>
         </div>
         
         <div className="flex-1 overflow-y-auto">
           <nav className="p-2">
-            {sidebarSections.map((section) => (
-              <button
-                key={section.id}
-                onClick={() => setActiveSection(section.id)}
-                className={`w-full flex items-center px-3 py-2 my-1 rounded-md text-sm ${
-                  activeSection === section.id 
-                    ? 'bg-gray-100 text-gray-900 font-medium' 
-                    : 'text-gray-600 hover:bg-gray-50'
-                }`}
-              >
-                <span className="mr-3">{section.icon}</span>
-                {sidebarOpen && <span>{section.id}</span>}
-              </button>
-            ))}
+            {sidebarSections.map(section => renderSidebarItem(section))}
           </nav>
         </div>
         
         <div className="p-4 border-t border-gray-200">
-          <button className="flex items-center text-gray-600 hover:text-gray-900">
-            ⚙️
+          <button className="flex items-center text-gray-600 hover:text-gray-900 w-full px-3 py-2 rounded-md text-sm">
+            ⚙️ {/* Placeholder for Settings icon */}
             {sidebarOpen && <span className="ml-3">Settings</span>}
           </button>
         </div>
@@ -104,7 +153,7 @@ const ChatbotUI = () => {
                 placeholder="Search..."
                 className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
-              <span className="absolute left-3 top-2.5 text-gray-400">🔍</span>
+              <span className="absolute left-3 top-2.5 text-gray-400">🔍</span> {/* Placeholder for Search icon */}
             </div>
           </div>
           
@@ -131,7 +180,7 @@ const ChatbotUI = () => {
             ))}
             {isLoading && (
               <div className="flex items-center p-4 rounded-lg max-w-md bg-white text-gray-800 border border-gray-200">
-                <span className="mr-2 animate-spin">⏳</span>
+                <span className="mr-2 animate-spin">⏳</span> {/* Placeholder for loading spinner */}
                 <p>AI is thinking...</p>
               </div>
             )}
@@ -155,7 +204,7 @@ const ChatbotUI = () => {
                 className="absolute right-3 bottom-3 p-2 rounded-full bg-blue-600 text-white hover:bg-blue-700 disabled:bg-blue-300"
                 disabled={inputValue.trim() === '' || isLoading}
               >
-                ➤
+                ➤ {/* Placeholder for Send icon */}
               </button>
             </div>
             <p className="mt-2 text-xs text-gray-500 text-center">
