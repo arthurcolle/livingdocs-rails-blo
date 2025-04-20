@@ -217,6 +217,15 @@ export default class extends Controller {
       event.preventDefault()
       this.navigateResults(event.key === 'ArrowDown' ? 1 : -1)
     }
+    
+    // Handle enter key to select result
+    if (this.visible && event.key === 'Enter') {
+      const focused = this.resultsTarget.querySelector('a:focus')
+      if (focused) {
+        event.preventDefault()
+        focused.click()
+      }
+    }
   }
   
   navigateResults(direction) {
