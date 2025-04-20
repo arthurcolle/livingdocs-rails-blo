@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react'; // Import useEffect
 // Note: Icons will need to be installed via npm after setting up jsbundling or esbuild
 // For Rails integration, we'll modify this to work with react-rails
 
@@ -16,31 +16,49 @@ const ChatbotUI = () => {
   const [inputValue, setInputValue] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
+  // Log when component mounts
+  useEffect(() => {
+    console.log("ChatbotUI component mounted");
+  }, []); // Empty dependency array ensures this runs only once on mount
+
   const toggleSidebar = () => {
+    console.log("Toggling sidebar. Current state:", sidebarOpen);
     setSidebarOpen(!sidebarOpen);
   };
 
   const handleSend = () => {
-    if (inputValue.trim() === '') return;
+    console.log("handleSend triggered. Input value:", inputValue);
+    if (inputValue.trim() === '') {
+      console.log("Input is empty, not sending.");
+      return;
+    }
 
     // Add user message
-    setMessages([...messages, { id: messages.length + 1, content: inputValue, sender: "user" }]);
+    const newUserMessage = { id: messages.length + 1, content: inputValue, sender: "user" };
+    console.log("Adding user message:", newUserMessage);
+    setMessages([...messages, newUserMessage]);
     setInputValue('');
 
     // Simulate bot response
+    console.log("Simulating bot response...");
     setIsLoading(true);
     setTimeout(() => {
-      setMessages(prev => [...prev, {
-        id: prev.length + 1,
+      const botResponse = {
+        id: messages.length + 2, // Adjust ID based on potential state updates
         content: "I'm a bot response to your message. This is just a placeholder example.",
         sender: "bot"
-      }]);
+      };
+      console.log("Adding bot response:", botResponse);
+      setMessages(prev => [...prev, botResponse]);
       setIsLoading(false);
+      console.log("Bot response finished.");
     }, 1000);
   };
 
   const handleKeyDown = (e) => {
+    console.log("handleKeyDown triggered. Key:", e.key, "Shift pressed:", e.shiftKey);
     if (e.key === 'Enter' && !e.shiftKey) {
+      console.log("Enter pressed without Shift, preventing default and sending message.");
       e.preventDefault();
       handleSend();
     }
@@ -65,14 +83,21 @@ const ChatbotUI = () => {
   ];
 
   const handleSectionClick = (sectionId, hasChildren) => {
+    console.log(`handleSectionClick triggered. Section ID: ${sectionId}, Has Children: ${hasChildren}`);
     if (hasChildren) {
       // Toggle expansion state for parent items
-      setExpandedSections(prev => ({
-        ...prev,
-        [sectionId]: !prev[sectionId] // Toggle boolean value (undefined becomes true)
-      }));
+      console.log(`Toggling expansion for section: ${sectionId}`);
+      setExpandedSections(prev => {
+        const newState = {
+          ...prev,
+          [sectionId]: !prev[sectionId] // Toggle boolean value (undefined becomes true)
+        };
+        console.log("New expandedSections state:", newState);
+        return newState;
+      });
     } else {
       // Set active section for leaf items
+      console.log(`Setting active section to: ${sectionId}`);
       setActiveSection(sectionId);
       // Optional: Collapse other expanded sections if needed
       // setExpandedSections({}); // Uncomment to collapse others when a leaf is clicked
@@ -85,6 +110,8 @@ const ChatbotUI = () => {
     // Use !! to ensure isExpanded is always a boolean (true/false)
     const isExpanded = !!expandedSections[item.id];
     const isActive = activeSection === item.id;
+
+    // console.log(`Rendering sidebar item: ${item.id}, Level: ${level}, Expanded: ${isExpanded}, Active: ${isActive}`); // Can be noisy
 
     return (
       <React.Fragment key={item.id}>
@@ -120,6 +147,8 @@ const ChatbotUI = () => {
     );
   };
 
+  // console.log("Rendering ChatbotUI component"); // Can be noisy
+
   return (
     <div className="flex h-screen bg-gray-50 text-gray-900 overflow-hidden">
       {/* Sidebar */}
@@ -141,7 +170,7 @@ const ChatbotUI = () => {
         </div>
 
         <div className="p-4 border-t border-gray-200">
-          <button className="flex items-center text-gray-600 hover:text-gray-900 w-full px-3 py-2 rounded-md text-sm">
+          <button className="flex items-center text-gray-600 hover:text-gray-900 w-full px-3 py-2 rounded-md text-sm" onClick={() => console.log("Settings button clicked")}>
             ⚙️ {/* Placeholder for Settings icon */}
             {sidebarOpen && <span className="ml-3">Settings</span>}
           </button>
@@ -158,12 +187,14 @@ const ChatbotUI = () => {
                 type="text"
                 placeholder="Search..."
                 className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                onFocus={() => console.log("Search input focused")}
+                onChange={(e) => console.log("Search input changed:", e.target.value)}
               />
               <span className="absolute left-3 top-2.5 text-gray-400">🔍</span> {/* Placeholder for Search icon */}
             </div>
           </div>
 
-          <button className="ml-4 bg-blue-600 text-white px-4 py-2 rounded-md flex items-center hover:bg-blue-700">
+          <button className="ml-4 bg-blue-600 text-white px-4 py-2 rounded-md flex items-center hover:bg-blue-700" onClick={() => console.log("New Chat button clicked")}>
             <span>+</span>
             <span className="ml-2">New Chat</span>
           </button>
@@ -199,11 +230,15 @@ const ChatbotUI = () => {
             <div className="relative">
               <textarea
                 value={inputValue}
-                onChange={(e) => setInputValue(e.target.value)}
+                onChange={(e) => {
+                  console.log("Textarea value changed:", e.target.value);
+                  setInputValue(e.target.value);
+                }}
                 onKeyDown={handleKeyDown}
                 placeholder="Type your message..."
                 className="w-full pl-4 pr-12 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
                 rows={3}
+                onFocus={() => console.log("Textarea focused")}
               />
               <button
                 onClick={handleSend}
