@@ -6,7 +6,6 @@ class CreateAuditLogs < ActiveRecord::Migration[8.0]
       t.string :auditable_type
       t.integer :auditable_id
       t.text :details
-      t.datetime :created_at
 
       t.timestamps
     end
