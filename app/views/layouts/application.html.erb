@@ -32,35 +32,35 @@
   
   <body>
     <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:z-50 focus:top-0 focus:left-0 p-2 bg-blue-600 text-white">Skip to main content</a>
-    <nav aria-label="Primary navigation" class="bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-800 w-full z-40">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex justify-between h-16 items-center">
+    <nav aria-label="Primary navigation" class="bg-white border-b border-gray-200 w-full z-40">
+      <div class="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center h-20">
           <!-- Logo -->
           <div class="flex-shrink-0 flex items-center">
             <%= link_to root_path, aria: { label: "Home" } do %>
-              <img class="h-8 w-auto" src="/icon.svg" alt="Site Logo" />
+              <img class="h-16 w-16" src="/icon.png" alt="Site Logo" />
             <% end %>
           </div>
           <!-- Desktop Menu -->
-          <div class="hidden md:flex md:space-x-8">
-            <%= link_to "Dashboard", root_path, class: "inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium #{current_page?(root_path) ? 'border-indigo-500 text-gray-900 dark:text-gray-100' : 'border-transparent text-gray-500 dark:text-gray-300 hover:border-gray-300 hover:text-gray-700 dark:hover:text-gray-200'}" %>
-            <%= link_to "Posts", posts_path, class: "inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium #{controller_name == 'posts' ? 'border-indigo-500 text-gray-900 dark:text-gray-100' : 'border-transparent text-gray-500 dark:text-gray-300 hover:border-gray-300 hover:text-gray-700 dark:hover:text-gray-200'}" %>
-            <%= link_to "Articles", articles_path, class: "inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium #{controller_name == 'articles' ? 'border-indigo-500 text-gray-900 dark:text-gray-100' : 'border-transparent text-gray-500 dark:text-gray-300 hover:border-gray-300 hover:text-gray-700 dark:hover:text-gray-200'}" %>
-            <%= link_to "Prompts", prompts_path, class: "inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium #{controller_name == 'prompts' ? 'border-indigo-500 text-gray-900 dark:text-gray-100' : 'border-transparent text-gray-500 dark:text-gray-300 hover:border-gray-300 hover:text-gray-700 dark:hover:text-gray-200'}" %>
-            <%= link_to "Agents", agents_path, class: "inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium #{controller_name == 'agents' ? 'border-indigo-500 text-gray-900 dark:text-gray-100' : 'border-transparent text-gray-500 dark:text-gray-300 hover:border-gray-300 hover:text-gray-700 dark:hover:text-gray-200'}" %>
-            <%= link_to "Users", users_path, class: "inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium #{controller_name == 'users' ? 'border-indigo-500 text-gray-900 dark:text-gray-100' : 'border-transparent text-gray-500 dark:text-gray-300 hover:border-gray-300 hover:text-gray-700 dark:hover:text-gray-200'}" %>
+          <div class="hidden md:flex md:ml-8 md:space-x-8">
+            <%= link_to "Dashboard", root_path, class: "inline-flex items-center px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:bg-gray-100 hover:text-indigo-700 transition" %>
+            <%= link_to "Posts", posts_path, class: "inline-flex items-center px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:bg-gray-100 hover:text-indigo-700 transition" %>
+            <%= link_to "Articles", articles_path, class: "inline-flex items-center px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:bg-gray-100 hover:text-indigo-700 transition" %>
+            <%= link_to "Prompts", prompts_path, class: "inline-flex items-center px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:bg-gray-100 hover:text-indigo-700 transition" %>
+            <%= link_to "Agents", agents_path, class: "inline-flex items-center px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:bg-gray-100 hover:text-indigo-700 transition" %>
+            <%= link_to "Users", users_path, class: "inline-flex items-center px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:bg-gray-100 hover:text-indigo-700 transition" %>
             <% if user_signed_in? && current_user.admin? %>
-              <%= link_to "Admin", admin_dashboard_path, class: "inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium border-pink-500 text-pink-700 dark:text-pink-300" %>
+              <%= link_to "Admin", admin_dashboard_path, class: "inline-flex items-center px-3 py-2 rounded-md text-base font-medium text-pink-700 bg-pink-100 hover:bg-pink-200 transition" %>
             <% end %>
           </div>
           <!-- Mobile Toggle -->
-          <div class="flex items-center md:hidden">
+          <div class="flex items-center md:hidden ml-auto">
             <button id="mobile-menu-toggle" aria-label="Toggle menu" aria-controls="mobile-menu" aria-expanded="false" type="button"
-              class="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-indigo-500">
-              <svg id="mobile-menu-icon-open" class="h-6 w-6 block" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+              class="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-indigo-500">
+              <svg id="mobile-menu-icon-open" class="h-8 w-8 block" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
               </svg>
-              <svg id="mobile-menu-icon-close" class="h-6 w-6 hidden" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+              <svg id="mobile-menu-icon-close" class="h-8 w-8 hidden" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
               </svg>
             </button>
@@ -68,16 +68,16 @@
         </div>
       </div>
       <!-- Mobile Menu -->
-      <div id="mobile-menu" class="md:hidden hidden transition-all duration-200 bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-800">
-        <div class="pt-2 pb-3 space-y-1">
-          <%= link_to "Dashboard", root_path, class: "block pl-3 pr-4 py-2 border-l-4 text-base font-medium #{current_page?(root_path) ? 'border-indigo-500 text-indigo-700 dark:text-indigo-200 bg-indigo-50 dark:bg-gray-800' : 'border-transparent text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 hover:border-gray-300 hover:text-gray-800 dark:hover:text-gray-100'}" %>
-          <%= link_to "Posts", posts_path, class: "block pl-3 pr-4 py-2 border-l-4 text-base font-medium #{controller_name == 'posts' ? 'border-indigo-500 text-indigo-700 dark:text-indigo-200 bg-indigo-50 dark:bg-gray-800' : 'border-transparent text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 hover:border-gray-300 hover:text-gray-800 dark:hover:text-gray-100'}" %>
-          <%= link_to "Articles", articles_path, class: "block pl-3 pr-4 py-2 border-l-4 text-base font-medium #{controller_name == 'articles' ? 'border-indigo-500 text-indigo-700 dark:text-indigo-200 bg-indigo-50 dark:bg-gray-800' : 'border-transparent text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 hover:border-gray-300 hover:text-gray-800 dark:hover:text-gray-100'}" %>
-          <%= link_to "Prompts", prompts_path, class: "block pl-3 pr-4 py-2 border-l-4 text-base font-medium #{controller_name == 'prompts' ? 'border-indigo-500 text-indigo-700 dark:text-indigo-200 bg-indigo-50 dark:bg-gray-800' : 'border-transparent text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 hover:border-gray-300 hover:text-gray-800 dark:hover:text-gray-100'}" %>
-          <%= link_to "Agents", agents_path, class: "block pl-3 pr-4 py-2 border-l-4 text-base font-medium #{controller_name == 'agents' ? 'border-indigo-500 text-indigo-700 dark:text-indigo-200 bg-indigo-50 dark:bg-gray-800' : 'border-transparent text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 hover:border-gray-300 hover:text-gray-800 dark:hover:text-gray-100'}" %>
-          <%= link_to "Users", users_path, class: "block pl-3 pr-4 py-2 border-l-4 text-base font-medium #{controller_name == 'users' ? 'border-indigo-500 text-indigo-700 dark:text-indigo-200 bg-indigo-50 dark:bg-gray-800' : 'border-transparent text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 hover:border-gray-300 hover:text-gray-800 dark:hover:text-gray-100'}" %>
+      <div id="mobile-menu" class="md:hidden hidden transition-all duration-200 bg-white border-b border-gray-200">
+        <div class="pt-2 pb-3 space-y-1 px-4">
+          <%= link_to "Dashboard", root_path, class: "block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:bg-gray-100 hover:text-indigo-700 transition" %>
+          <%= link_to "Posts", posts_path, class: "block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:bg-gray-100 hover:text-indigo-700 transition" %>
+          <%= link_to "Articles", articles_path, class: "block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:bg-gray-100 hover:text-indigo-700 transition" %>
+          <%= link_to "Prompts", prompts_path, class: "block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:bg-gray-100 hover:text-indigo-700 transition" %>
+          <%= link_to "Agents", agents_path, class: "block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:bg-gray-100 hover:text-indigo-700 transition" %>
+          <%= link_to "Users", users_path, class: "block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:bg-gray-100 hover:text-indigo-700 transition" %>
           <% if user_signed_in? && current_user.admin? %>
-            <%= link_to "Admin", admin_dashboard_path, class: "block pl-3 pr-4 py-2 border-l-4 text-base font-medium border-pink-500 text-pink-700 dark:text-pink-300 bg-pink-50 dark:bg-gray-800" %>
+            <%= link_to "Admin", admin_dashboard_path, class: "block px-3 py-2 rounded-md text-base font-medium text-pink-700 bg-pink-100 hover:bg-pink-200 transition" %>
           <% end %>
         </div>
       </div>
