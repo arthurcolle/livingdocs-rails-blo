@@ -1,0 +1,14 @@
+<div id="<%= dom_id navbar_permission %>" class="w-full sm:w-auto my-5 space-y-5">
+  <div>
+    <strong class="block font-medium mb-1">Navbar item:</strong>
+    <%= navbar_permission.navbar_item_id %>
+  </div>
+  <div>
+    <strong class="block font-medium mb-1">Role:</strong>
+    <%= navbar_permission.role %>
+  </div>
+  <div>
+    <strong class="block font-medium mb-1">Allowed:</strong>
+    <%= navbar_permission.allowed? ? "Yes" : "No" %>
+  </div>
+</div>

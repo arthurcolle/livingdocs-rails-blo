@@ -1,0 +1,2 @@
+class NavbarGroup < ApplicationRecord
+end

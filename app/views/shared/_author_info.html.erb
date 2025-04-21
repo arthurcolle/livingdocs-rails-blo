@@ -1,15 +1,21 @@
 <% if author %>
-  <div class="flex items-center">
+  <div class="flex items-center space-x-3">
     <% if author.respond_to?(:avatar) && author.avatar.present? %>
-      <img src="<%= author.avatar %>" alt="<%= author.username %>'s avatar" class="w-8 h-8 rounded-full mr-2">
+      <div class="relative w-9 h-9 rounded-full overflow-hidden">
+        <img src="<%= author.avatar %>" alt="<%= author.username %>'s avatar" class="w-full h-full object-cover">
+      </div>
     <% else %>
-      <div class="w-8 h-8 rounded-full bg-gray-300 flex items-center justify-center mr-2" aria-hidden="true">
-        <span class="text-gray-600 text-sm" title="<%= author.username %>"><%= author.username.first.upcase %></span>
+      <div class="w-9 h-9 rounded-full bg-secondary flex items-center justify-center" aria-hidden="true">
+        <span class="text-secondary-foreground text-sm font-medium" title="<%= author.username %>"><%= author.username.first.upcase %></span>
       </div>
     <% end %>
     <div>
-      <p class="text-sm font-medium text-gray-900"><%= author.username %></p>
-      <p class="text-xs text-gray-500"><%= author.respond_to?(:role) ? author.role : "Author" %></p>
+      <p class="text-sm font-medium text-foreground leading-none">
+        <%= author.username %>
+      </p>
+      <p class="text-xs text-muted-foreground mt-1">
+        <%= author.respond_to?(:role) ? author.role : "Author" %>
+      </p>
     </div>
   </div>
 <% end %>

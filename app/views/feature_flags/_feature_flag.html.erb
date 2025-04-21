@@ -1,0 +1,14 @@
+<div id="<%= dom_id feature_flag %>" class="w-full sm:w-auto my-5 space-y-5">
+  <div>
+    <strong class="block font-medium mb-1">Name:</strong>
+    <%= feature_flag.name %>
+  </div>
+  <div>
+    <strong class="block font-medium mb-1">Enabled:</strong>
+    <%= feature_flag.enabled? ? "Yes" : "No" %>
+  </div>
+  <div>
+    <strong class="block font-medium mb-1">Description:</strong>
+    <%= feature_flag.description %>
+  </div>
+</div>

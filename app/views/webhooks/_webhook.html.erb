@@ -1,0 +1,18 @@
+<div id="<%= dom_id webhook %>" class="w-full sm:w-auto my-5 space-y-5">
+  <div>
+    <strong class="block font-medium mb-1">Url:</strong>
+    <%= webhook.url %>
+  </div>
+  <div>
+    <strong class="block font-medium mb-1">Event:</strong>
+    <%= webhook.event %>
+  </div>
+  <div>
+    <strong class="block font-medium mb-1">Active:</strong>
+    <%= webhook.active? ? "Yes" : "No" %>
+  </div>
+  <div>
+    <strong class="block font-medium mb-1">Secret:</strong>
+    <%= webhook.secret %>
+  </div>
+</div>

@@ -1,7 +1,24 @@
 import { Controller } from "@hotwired/stimulus"
+import { cn } from "../utils/cn"
 
 export default class extends Controller {
   static targets = ["panel", "searchInput", "voiceButton"]
+  
+  // Add a new method to handle form submission
+  handleSearch(event) {
+    if (event) event.preventDefault()
+    
+    // Check if search input is empty
+    if (this.hasSearchInputTarget && !this.searchInputTarget.value.trim()) {
+      return false
+    }
+    
+    // Add thinking message to chat history
+    this.addThinkingMessage()
+    
+    // Submit the form
+    this.element.requestSubmit()
+  }
   
   connect() {
     this.setupSearchAnimation()
@@ -11,8 +28,11 @@ export default class extends Controller {
     this.boundHandleOutsideClick = this.handleOutsideClick.bind(this)
     document.addEventListener('click', this.boundHandleOutsideClick)
     
-    // Initialize voice recognition if available
+    // Initialize voice recognition if supported
     this.initVoiceRecognition()
+    
+    // Setup drag and drop for file upload
+    this.setupDragAndDrop()
   }
   
   disconnect() {
@@ -105,7 +125,10 @@ export default class extends Controller {
   setupKeyboardShortcuts() {
     // Focus search input with / key
     document.addEventListener('keydown', (event) => {
-      if (event.key === '/' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
+      // Check if user is pressing / or ⌘+K
+      if ((event.key === '/' || (event.key === 'k' && (event.metaKey || event.ctrlKey))) && 
+          document.activeElement.tagName !== 'INPUT' && 
+          document.activeElement.tagName !== 'TEXTAREA') {
         event.preventDefault()
         this.searchInputTarget.focus()
       }
@@ -114,8 +137,9 @@ export default class extends Controller {
   
   handleKeydown(event) {
     // Submit on Enter
-    if (event.key === 'Enter') {
-      this.element.requestSubmit()
+    if (event.key === 'Enter' && !event.shiftKey) {
+      event.preventDefault()
+      this.handleSearch()
     }
     
     // Handle escape key to close filters panel
@@ -125,53 +149,288 @@ export default class extends Controller {
     }
   }
   
-  showSearchInProgress() {
-    // Add loading effect to the chat history
+  addThinkingMessage() {
     const chatHistory = document.getElementById("chat-history")
     if (!chatHistory) return
     
-    // Create loading message
-    if (!document.getElementById("search-loading-message")) {
-      const loadingMessage = document.createElement("div")
-      loadingMessage.id = "search-loading-message"
-      loadingMessage.className = "bg-white rounded-xl p-4 shadow border border-gray-200"
-      loadingMessage.innerHTML = `
+    // Create user message first
+    if (this.hasSearchInputTarget && this.searchInputTarget.value.trim()) {
+      const userMessage = document.createElement("div")
+      userMessage.className = "bg-card rounded-xl p-4 shadow-sm border border-border"
+      userMessage.innerHTML = `
         <div class="flex items-start">
           <div class="flex-shrink-0">
-            <div class="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center">
-              <svg class="h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path>
-              </svg>
+            <div class="w-10 h-10 rounded-full bg-secondary flex items-center justify-center">
+              <i class="fas fa-user text-secondary-foreground"></i>
             </div>
           </div>
           <div class="ml-3 flex-1">
-            <div class="flex items-center">
-              <div class="animate-pulse flex space-x-2">
-                <div class="h-2 w-2 bg-gray-300 rounded-full"></div>
-                <div class="h-2 w-2 bg-gray-300 rounded-full"></div>
-                <div class="h-2 w-2 bg-gray-300 rounded-full"></div>
-              </div>
-              <span class="ml-2 text-gray-500 text-sm">Searching...</span>
-            </div>
+            <p class="text-card-foreground">${this.searchInputTarget.value}</p>
           </div>
         </div>
       `
-      
-      chatHistory.appendChild(loadingMessage)
+      chatHistory.appendChild(userMessage)
+    }
+    
+    // Create thinking message
+    const thinkingMessage = document.createElement("div")
+    thinkingMessage.id = "thinking-message"
+    thinkingMessage.className = "bg-card rounded-xl p-6 shadow-sm border border-border"
+    thinkingMessage.innerHTML = `
+      <div class="flex items-start">
+        <div class="flex-shrink-0">
+          <div class="w-10 h-10 rounded-full bg-primary flex items-center justify-center">
+            <i class="fas fa-robot text-primary-foreground"></i>
+          </div>
+        </div>
+        <div class="ml-4 flex-1">
+          <div class="typing-indicator">
+            <span></span>
+            <span></span>
+            <span></span>
+          </div>
+        </div>
+      </div>
+    `
+    
+    chatHistory.appendChild(thinkingMessage)
+    
+    // Scroll to bottom
+    chatHistory.scrollTop = chatHistory.scrollHeight
+  }
+  
+  showSearchInProgress() {
+    // Add a hidden message that will be displayed during search
+    const chatHistory = document.getElementById("chat-history")
+    if (!chatHistory) return
+    
+    if (!document.getElementById("thinking-message")) {
+      this.addThinkingMessage()
     }
   }
   
   hideSearchInProgress() {
-    // Remove loading message
-    const loadingMessage = document.getElementById("search-loading-message")
-    if (loadingMessage) {
-      loadingMessage.remove()
+    // This will be handled by Turbo replacing the page content
+  }
+  
+  setupDragAndDrop() {
+    const fileInput = document.getElementById('file-upload')
+    if (!fileInput) return
+    
+    // Prevent default drag behaviors
+    ;['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+      document.addEventListener(eventName, (e) => {
+        e.preventDefault()
+        e.stopPropagation()
+      }, false)
+    })
+    
+    // Add visual cue when dragging over document
+    ;['dragenter', 'dragover'].forEach(eventName => {
+      document.addEventListener(eventName, () => {
+        document.body.classList.add('drag-active')
+      }, false)
+    })
+    
+    ;['dragleave', 'drop'].forEach(eventName => {
+      document.addEventListener(eventName, () => {
+        document.body.classList.remove('drag-active')
+      }, false)
+    })
+    
+    // Handle dropped files
+    document.addEventListener('drop', (e) => {
+      if (e.dataTransfer.files.length) {
+        fileInput.files = e.dataTransfer.files
+        this.handleFileUpload(fileInput.files)
+      }
+    }, false)
+    
+    // Also handle files selected via the button
+    fileInput.addEventListener('change', () => {
+      if (fileInput.files.length) {
+        this.handleFileUpload(fileInput.files)
+      }
+    }, false)
+  }
+  
+  handleFileUpload(files) {
+    if (!files || files.length === 0) return
+    
+    const chatHistory = document.getElementById("chat-history")
+    if (!chatHistory) return
+    
+    // Create upload message
+    const uploadMessage = document.createElement("div")
+    uploadMessage.id = "file-upload-message"
+    uploadMessage.className = "bg-card rounded-xl p-6 shadow-sm border border-border"
+    
+    const fileNames = Array.from(files).map(file => file.name).join(', ')
+    
+    uploadMessage.innerHTML = `
+      <div class="flex items-start">
+        <div class="flex-shrink-0">
+          <div class="w-10 h-10 rounded-full bg-primary flex items-center justify-center">
+            <i class="fas fa-robot text-primary-foreground"></i>
+          </div>
+        </div>
+        <div class="ml-4 flex-1">
+          <p class="text-card-foreground mb-3">Uploading ${files.length} file${files.length > 1 ? 's' : ''}...</p>
+          <div class="mt-2">
+            <div class="w-full bg-secondary rounded-full h-2">
+              <div class="bg-primary h-2 rounded-full upload-progress" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `
+    
+    chatHistory.appendChild(uploadMessage)
+    chatHistory.scrollTop = chatHistory.scrollHeight
+    
+    // Animate progress
+    const progressBar = uploadMessage.querySelector('.upload-progress')
+    let progress = 0
+    const interval = setInterval(() => {
+      progress += 5
+      if (progress >= 90) {
+        clearInterval(interval)
+      }
+      progressBar.style.width = `${progress}%`
+    }, 100)
+    
+    // Create a new FormData instance
+    const formData = new FormData()
+    
+    // Append each file to the form data
+    for (let i = 0; i < files.length; i++) {
+      formData.append('files[]', files[i])
     }
+    
+    // Submit the files to the file upload endpoint
+    fetch('/file_uploads', {
+      method: 'POST',
+      body: formData,
+      headers: {
+        'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]').content
+      }
+    })
+    .then(response => response.json())
+    .then(data => {
+      clearInterval(interval)
+      progressBar.style.width = '100%'
+      
+      setTimeout(() => {
+        if (data.success) {
+          // Update message with success content
+          uploadMessage.innerHTML = `
+            <div class="flex items-start">
+              <div class="flex-shrink-0">
+                <div class="w-10 h-10 rounded-full bg-primary flex items-center justify-center">
+                  <i class="fas fa-robot text-primary-foreground"></i>
+                </div>
+              </div>
+              <div class="ml-4 flex-1">
+                <p class="text-card-foreground">Files uploaded successfully!</p>
+                
+                <div class="mt-4 space-y-2">
+                  ${Array.from(files).map(file => `
+                    <div class="flex items-center p-3 bg-background rounded-lg border border-border">
+                      <i class="fas fa-file-alt text-primary mr-3"></i>
+                      <div class="flex-1">
+                        <div class="text-sm font-medium text-foreground">${file.name}</div>
+                        <div class="text-xs text-muted-foreground">${this.formatFileSize(file.size)}</div>
+                      </div>
+                      <span class="text-xs bg-secondary text-secondary-foreground px-2 py-1 rounded-full">
+                        ${this.getFileType(file)}
+                      </span>
+                    </div>
+                  `).join('')}
+                </div>
+                
+                <div class="mt-4">
+                  <button class="px-4 py-2 bg-primary text-primary-foreground rounded-md hover:bg-primary/90 transition-colors" 
+                          onclick="document.querySelector('input[name=term]').value='analyze uploaded files'; document.querySelector('form.search-form').requestSubmit();">
+                    <i class="fas fa-search mr-2"></i> Analyze these files
+                  </button>
+                </div>
+              </div>
+            </div>
+          `
+        } else {
+          // Show error message
+          uploadMessage.innerHTML = `
+            <div class="flex items-start">
+              <div class="flex-shrink-0">
+                <div class="w-10 h-10 rounded-full bg-primary flex items-center justify-center">
+                  <i class="fas fa-robot text-primary-foreground"></i>
+                </div>
+              </div>
+              <div class="ml-4 flex-1">
+                <p class="text-card-foreground mb-2">Failed to upload files</p>
+                <p class="text-sm text-destructive">${data.error || 'An error occurred during upload'}</p>
+                <button class="mt-4 px-3 py-1.5 bg-secondary text-secondary-foreground rounded-md hover:bg-secondary/80 transition-colors" 
+                        onclick="document.getElementById('file-upload').click();">
+                  <i class="fas fa-redo mr-1"></i> Try again
+                </button>
+              </div>
+            </div>
+          `
+        }
+      }, 500)
+    })
+    .catch(error => {
+      clearInterval(interval)
+      console.error('Error uploading files:', error)
+      
+      // Show error message
+      uploadMessage.innerHTML = `
+        <div class="flex items-start">
+          <div class="flex-shrink-0">
+            <div class="w-10 h-10 rounded-full bg-primary flex items-center justify-center">
+              <i class="fas fa-robot text-primary-foreground"></i>
+            </div>
+          </div>
+          <div class="ml-4 flex-1">
+            <p class="text-card-foreground mb-2">Failed to upload files</p>
+            <p class="text-sm text-destructive">Network error occurred during upload</p>
+            <button class="mt-4 px-3 py-1.5 bg-secondary text-secondary-foreground rounded-md hover:bg-secondary/80 transition-colors" 
+                    onclick="document.getElementById('file-upload').click();">
+              <i class="fas fa-redo mr-1"></i> Try again
+            </button>
+          </div>
+        </div>
+      `
+    })
+  }
+  
+  formatFileSize(bytes) {
+    if (bytes === 0) return '0 Bytes'
+    const k = 1024
+    const sizes = ['Bytes', 'KB', 'MB', 'GB']
+    const i = Math.floor(Math.log(bytes) / Math.log(k))
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i]
+  }
+  
+  getFileType(file) {
+    const extension = file.name.split('.').pop().toLowerCase()
+    
+    const documentTypes = ['pdf', 'doc', 'docx', 'txt', 'rtf', 'odt']
+    const imageTypes = ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'svg', 'webp']
+    const spreadsheetTypes = ['xls', 'xlsx', 'csv', 'ods']
+    const presentationTypes = ['ppt', 'pptx', 'odp']
+    const codeTypes = ['js', 'py', 'java', 'c', 'cpp', 'cs', 'html', 'css', 'php', 'rb', 'go', 'rs', 'swift', 'ts']
+    
+    if (documentTypes.includes(extension)) return 'Document'
+    if (imageTypes.includes(extension)) return 'Image'
+    if (spreadsheetTypes.includes(extension)) return 'Spreadsheet'
+    if (presentationTypes.includes(extension)) return 'Presentation'
+    if (codeTypes.includes(extension)) return 'Code'
+    
+    return 'File'
   }
   
   initVoiceRecognition() {
-    if (!this.hasVoiceButtonTarget) return
-    
     // Check if browser supports speech recognition
     if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
       const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition
@@ -180,35 +439,45 @@ export default class extends Controller {
       this.recognition.continuous = false
       this.recognition.interimResults = false
       
-      this.voiceButtonTarget.addEventListener('click', this.startVoiceRecognition.bind(this))
-      
-      this.recognition.onresult = this.handleVoiceResult.bind(this)
-      this.recognition.onend = this.endVoiceRecognition.bind(this)
-      this.recognition.onerror = this.endVoiceRecognition.bind(this)
+      // Find voice button
+      const voiceButton = document.querySelector('button[title="Voice search"]')
+      if (voiceButton) {
+        voiceButton.addEventListener('click', () => {
+          // Visual feedback that recording is starting
+          voiceButton.innerHTML = '<i class="fas fa-microphone-alt text-red-500"></i>'
+          voiceButton.classList.add('animate-pulse')
+          
+          this.recognition.start()
+          
+          this.recognition.onresult = (event) => {
+            const transcript = event.results[0][0].transcript
+            if (this.hasSearchInputTarget) {
+              this.searchInputTarget.value = transcript
+              setTimeout(() => {
+                this.handleSearch()
+              }, 500)
+            }
+          }
+          
+          this.recognition.onend = () => {
+            // Remove visual feedback
+            voiceButton.innerHTML = '<i class="fas fa-microphone"></i>'
+            voiceButton.classList.remove('animate-pulse')
+          }
+          
+          this.recognition.onerror = () => {
+            // Remove visual feedback
+            voiceButton.innerHTML = '<i class="fas fa-microphone"></i>'
+            voiceButton.classList.remove('animate-pulse')
+          }
+        })
+      }
     } else {
       // Hide the button if speech recognition is not supported
-      this.voiceButtonTarget.classList.add('hidden')
-    }
-  }
-  
-  startVoiceRecognition() {
-    // Visual feedback that recording is starting
-    this.voiceButtonTarget.classList.add('text-red-500', 'animate-pulse')
-    this.recognition.start()
-  }
-  
-  handleVoiceResult(event) {
-    const transcript = event.results[0][0].transcript
-    if (this.hasSearchInputTarget) {
-      this.searchInputTarget.value = transcript
-      this.element.requestSubmit()
-    }
-  }
-  
-  endVoiceRecognition() {
-    // Remove visual feedback
-    if (this.hasVoiceButtonTarget) {
-      this.voiceButtonTarget.classList.remove('text-red-500', 'animate-pulse')
+      const voiceButton = document.querySelector('button[title="Voice search"]')
+      if (voiceButton) {
+        voiceButton.style.display = 'none'
+      }
     }
   }
 }

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_04_20_000003) do
+ActiveRecord::Schema[8.0].define(version: 2025_04_20_024534) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -111,6 +111,16 @@ ActiveRecord::Schema[8.0].define(version: 2025_04_20_000003) do
     t.index ["user_id"], name: "index_agents_on_user_id"
   end
 
+  create_table "announcements", force: :cascade do |t|
+    t.string "title"
+    t.text "body"
+    t.datetime "starts_at"
+    t.datetime "ends_at"
+    t.string "target_audience"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+  end
+
   create_table "api_keys", force: :cascade do |t|
     t.integer "organization_id"
     t.integer "user_id"
@@ -172,6 +182,17 @@ ActiveRecord::Schema[8.0].define(version: 2025_04_20_000003) do
     t.index ["user_id"], name: "index_articles_on_user_id"
   end
 
+  create_table "audit_logs", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "action"
+    t.string "auditable_type"
+    t.integer "auditable_id"
+    t.text "details"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_audit_logs_on_user_id"
+  end
+
   create_table "code_changes", force: :cascade do |t|
     t.string "path"
     t.text "previous_content"
@@ -196,6 +217,14 @@ ActiveRecord::Schema[8.0].define(version: 2025_04_20_000003) do
     t.index ["user_id"], name: "index_comments_on_user_id"
   end
 
+  create_table "feature_flags", force: :cascade do |t|
+    t.string "name"
+    t.boolean "enabled"
+    t.text "description"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+  end
+
   create_table "file_uploads", force: :cascade do |t|
     t.string "name"
     t.text "description"
@@ -206,6 +235,24 @@ ActiveRecord::Schema[8.0].define(version: 2025_04_20_000003) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["user_id"], name: "index_file_uploads_on_user_id"
+  end
+
+  create_table "integration_settings", force: :cascade do |t|
+    t.bigint "integration_id", null: false
+    t.string "key"
+    t.string "value"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["integration_id"], name: "index_integration_settings_on_integration_id"
+  end
+
+  create_table "integrations", force: :cascade do |t|
+    t.string "name"
+    t.string "provider"
+    t.boolean "active"
+    t.text "settings"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
   end
 
   create_table "knowledge_bases", force: :cascade do |t|
@@ -293,6 +340,62 @@ ActiveRecord::Schema[8.0].define(version: 2025_04_20_000003) do
     t.index ["organization_id"], name: "index_llm_models_on_organization_id"
   end
 
+  create_table "navbar_groups", force: :cascade do |t|
+    t.string "name"
+    t.integer "position"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+  end
+
+  create_table "navbar_items", force: :cascade do |t|
+    t.string "name"
+    t.string "url"
+    t.integer "position"
+    t.string "icon"
+    t.boolean "visible"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+  end
+
+  create_table "navbar_permissions", force: :cascade do |t|
+    t.bigint "navbar_item_id", null: false
+    t.string "role"
+    t.boolean "allowed"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["navbar_item_id"], name: "index_navbar_permissions_on_navbar_item_id"
+  end
+
+  create_table "notification_deliveries", force: :cascade do |t|
+    t.bigint "notification_id", null: false
+    t.string "channel"
+    t.datetime "delivered_at"
+    t.string "status"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["notification_id"], name: "index_notification_deliveries_on_notification_id"
+  end
+
+  create_table "notification_preferences", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "notification_type"
+    t.boolean "enabled"
+    t.string "channel"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_notification_preferences_on_user_id"
+  end
+
+  create_table "notifications", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.text "message"
+    t.datetime "read_at"
+    t.string "notification_type"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_notifications_on_user_id"
+  end
+
   create_table "organizations", force: :cascade do |t|
     t.string "name"
     t.string "slug"
@@ -374,6 +477,51 @@ ActiveRecord::Schema[8.0].define(version: 2025_04_20_000003) do
     t.index ["organization_id"], name: "index_tags_on_organization_id"
   end
 
+  create_table "task_assignments", force: :cascade do |t|
+    t.bigint "task_id", null: false
+    t.bigint "user_id", null: false
+    t.datetime "assigned_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["task_id"], name: "index_task_assignments_on_task_id"
+    t.index ["user_id"], name: "index_task_assignments_on_user_id"
+  end
+
+  create_table "task_dependencies", force: :cascade do |t|
+    t.bigint "task_id", null: false
+    t.bigint "depends_on_task_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["depends_on_task_id"], name: "index_task_dependencies_on_depends_on_task_id"
+    t.index ["task_id"], name: "index_task_dependencies_on_task_id"
+  end
+
+  create_table "task_recurrences", force: :cascade do |t|
+    t.bigint "task_id", null: false
+    t.string "rule"
+    t.datetime "next_occurrence"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["task_id"], name: "index_task_recurrences_on_task_id"
+  end
+
+  create_table "task_templates", force: :cascade do |t|
+    t.string "name"
+    t.text "description"
+    t.text "template"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+  end
+
+  create_table "tasks", force: :cascade do |t|
+    t.string "name"
+    t.text "description"
+    t.datetime "due_at"
+    t.string "status"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+  end
+
   create_table "teams", force: :cascade do |t|
     t.string "name"
     t.string "slug"
@@ -401,6 +549,25 @@ ActiveRecord::Schema[8.0].define(version: 2025_04_20_000003) do
     t.index ["user_id"], name: "index_timeline_events_on_user_id"
   end
 
+  create_table "user_sessions", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "session_token"
+    t.string "device"
+    t.datetime "last_seen_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_user_sessions_on_user_id"
+  end
+
+  create_table "user_settings", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "key"
+    t.string "value"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_user_settings_on_user_id"
+  end
+
   create_table "users", force: :cascade do |t|
     t.string "username"
     t.string "email"
@@ -422,6 +589,25 @@ ActiveRecord::Schema[8.0].define(version: 2025_04_20_000003) do
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
   end
 
+  create_table "webhook_events", force: :cascade do |t|
+    t.bigint "webhook_id", null: false
+    t.text "payload"
+    t.datetime "delivered_at"
+    t.string "status"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["webhook_id"], name: "index_webhook_events_on_webhook_id"
+  end
+
+  create_table "webhooks", force: :cascade do |t|
+    t.string "url"
+    t.string "event"
+    t.boolean "active"
+    t.string "secret"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+  end
+
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "activity_logs", "organizations"
@@ -437,13 +623,15 @@ ActiveRecord::Schema[8.0].define(version: 2025_04_20_000003) do
   add_foreign_key "article_taggings", "articles"
   add_foreign_key "article_taggings", "tags"
   add_foreign_key "article_taggings", "users"
-  add_foreign_key "articles", "knowledge_bases", column: "knowledge_base_id"
+  add_foreign_key "articles", "knowledge_bases"
   add_foreign_key "articles", "users"
+  add_foreign_key "audit_logs", "users"
   add_foreign_key "code_changes", "admin_users"
   add_foreign_key "comments", "articles"
   add_foreign_key "comments", "comments", column: "parent_comment_id"
   add_foreign_key "comments", "users"
   add_foreign_key "file_uploads", "users"
+  add_foreign_key "integration_settings", "integrations"
   add_foreign_key "knowledge_bases", "organizations"
   add_foreign_key "knowledge_bases", "teams"
   add_foreign_key "ledger_accounts", "organizations"
@@ -454,13 +642,25 @@ ActiveRecord::Schema[8.0].define(version: 2025_04_20_000003) do
   add_foreign_key "ledger_debits", "ledger_entries"
   add_foreign_key "ledger_entries", "ledger_accounts"
   add_foreign_key "llm_models", "organizations"
+  add_foreign_key "navbar_permissions", "navbar_items"
+  add_foreign_key "notification_deliveries", "notifications"
+  add_foreign_key "notification_preferences", "users"
+  add_foreign_key "notifications", "users"
   add_foreign_key "posts", "users"
   add_foreign_key "projects", "organizations"
   add_foreign_key "projects", "teams"
   add_foreign_key "prompt_variables", "prompts"
   add_foreign_key "prompts", "users"
   add_foreign_key "tags", "organizations"
+  add_foreign_key "task_assignments", "tasks"
+  add_foreign_key "task_assignments", "users"
+  add_foreign_key "task_dependencies", "tasks"
+  add_foreign_key "task_dependencies", "tasks", column: "depends_on_task_id"
+  add_foreign_key "task_recurrences", "tasks"
   add_foreign_key "teams", "organizations"
   add_foreign_key "timeline_events", "users"
+  add_foreign_key "user_sessions", "users"
+  add_foreign_key "user_settings", "users"
   add_foreign_key "users", "organizations"
+  add_foreign_key "webhook_events", "webhooks"
 end

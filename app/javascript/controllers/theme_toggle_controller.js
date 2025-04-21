@@ -10,6 +10,7 @@ export default class extends Controller {
   static targets = ["button"]
   
   connect() {
+    console.log("Theme toggle controller connected")
     // Nothing needed on connect - theme is set server-side
   }
   

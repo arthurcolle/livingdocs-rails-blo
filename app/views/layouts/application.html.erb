@@ -32,61 +32,13 @@
   
   <body>
     <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:z-50 focus:top-0 focus:left-0 p-2 bg-blue-600 text-white">Skip to main content</a>
-    <nav aria-label="Sidebar" class="fixed top-0 left-0 h-full w-64 bg-[#233237] text-white flex flex-col z-50 shadow-lg rounded-r-2xl">
-      <div class="flex flex-col flex-1">
-        <div class="flex items-center gap-3 px-6 py-8">
-          <div class="bg-white/10 rounded-full p-2">
-            <i class="fas fa-user-circle text-3xl"></i>
-          </div>
-          <span class="font-semibold text-lg tracking-wide">Dashboard</span>
-        </div>
-        <ul class="flex-1 space-y-1 px-2">
-          <li>
-            <%= link_to root_path, class: "flex items-center gap-3 px-4 py-3 rounded-lg font-medium transition bg-white/10 text-white" do %>
-              <i class="fas fa-home text-xl"></i>
-              <span>Home</span>
-            <% end %>
-          </li>
-          <li>
-            <%= link_to projects_path, class: "flex items-center gap-3 px-4 py-3 rounded-lg font-medium transition hover:bg-white/10 hover:text-white" do %>
-              <i class="fas fa-folder-open text-xl"></i>
-              <span>Projects</span>
-            <% end %>
-          </li>
-          <li>
-            <%= link_to tasks_path, class: "flex items-center gap-3 px-4 py-3 rounded-lg font-medium transition hover:bg-white/10 hover:text-white" do %>
-              <i class="fas fa-tasks text-xl"></i>
-              <span>Tasks</span>
-            <% end %>
-          </li>
-          <li>
-            <%= link_to reports_path, class: "flex items-center gap-3 px-4 py-3 rounded-lg font-medium transition hover:bg-white/10 hover:text-white" do %>
-              <i class="fas fa-chart-bar text-xl"></i>
-              <span>Reports</span>
-            <% end %>
-          </li>
-          <li>
-            <%= link_to settings_path, class: "flex items-center gap-3 px-4 py-3 rounded-lg font-medium transition hover:bg-white/10 hover:text-white" do %>
-              <i class="fas fa-cog text-xl"></i>
-              <span>Settings</span>
-            <% end %>
-          </li>
-        </ul>
-        <div class="mt-auto px-6 py-6">
-          <%= link_to "#", class: "flex items-center gap-3 px-4 py-3 rounded-lg font-medium transition bg-white/5 hover:bg-white/10 text-white" do %>
-            <i class="fas fa-arrow-up text-xl"></i>
-            <span>Upgrade</span>
-          <% end %>
-        </div>
-      </div>
-    </nav>
-    <div class="ml-64">
     <div class="app-container flex flex-row min-h-screen">
-      <aside class="sidebar static w-64 bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-800 flex-shrink-0" aria-label="Main navigation">
+      <aside class="sidebar fixed w-64 bg-[#233237] text-white border-r border-gray-700 flex-shrink-0 h-full z-50 shadow-lg rounded-r-2xl" data-controller="sidebar-nav" aria-label="Main navigation">
         <div class="sidebar-header px-4 py-4 flex items-center justify-between">
           <%= link_to "Arthur", root_path, class: "navbar-brand text-xl font-bold" %>
           <button class="theme-toggle ml-2"
                   aria-label="Toggle theme"
+                  data-controller="theme-toggle"
                   data-action="theme-toggle#toggle"
                   data-theme-toggle-target="button">
             <svg class="h-5 w-5 light-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
@@ -98,7 +50,7 @@
           </button>
         </div>
         <div class="global-search px-3 mt-2 mb-4">
-          <form action="/search" method="get" class="relative" data-controller="autocomplete">
+          <form action="/search" method="get" class="relative search-form" data-controller="autocomplete search-filters" data-action="keydown->search-filters#handleKeydown submit->search-filters#handleSearch">
             <label for="global-search" class="sr-only">Search everything</label>
             <input type="text"
                    id="global-search"
@@ -157,7 +109,7 @@
           <% end %>
         </div>
       </aside>
-      <div class="main-content flex-1 min-w-0" id="main-content">
+      <div class="main-content flex-1 min-w-0 ml-64" id="main-content">
         <% if flash[:notice] || flash[:alert] %>
           <div class="flash-messages p-4">
             <% if flash[:notice] %>
@@ -177,8 +129,9 @@
         </main>
       </div>
     </div>
+    </div>
     
-    <footer class="footer">
+    <footer class="footer ml-64">
       <div class="container">
         <div class="footer-content">
           <div class="footer-section">

@@ -4,67 +4,120 @@
   description = item.respond_to?(:description) ? item.description : nil
   subtitle = nil
   fields = []
+  icon = nil
   
   case item.class.name
   when "Team"
     subtitle = "#{item.visibility&.titleize} Team"
     fields = [:organization_id]
+    icon = "users"
   when "Project"
     subtitle = "Project"
     fields = [:status, :created_at]
+    icon = "folder"
   when "LlmModel"
     subtitle = item.model_type
     fields = [:context_window, :status]
+    icon = "robot"
   when "Agent"
     subtitle = "AI Agent"
     fields = [:created_at]
+    icon = "brain"
   when "Organization"
     subtitle = "Organization"
     fields = [:created_at]
+    icon = "building"
   when "Prompt"
     subtitle = "Prompt Template"
     fields = [:created_at]
+    icon = "comment-alt"
   when "User"
     subtitle = "User"
     fields = [:created_at]
+    icon = "user"
+  when "KnowledgeBase"
+    subtitle = "Knowledge Base"
+    fields = [:created_at]
+    icon = "book"
+  when "Article"
+    subtitle = "Article"
+    fields = [:created_at]
+    icon = "file-alt"
+  when "Task"
+    subtitle = "Task"
+    fields = [:status, :due_date]
+    icon = "tasks"
+  else
+    icon = "file"
   end
   
   path = polymorphic_path(item)
+  
+  # Get status color based on status value
+  status_color = if item.respond_to?(:status)
+    case item.status.to_s.downcase
+    when "active", "completed", "success", "published"
+      "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300"
+    when "pending", "in_progress", "draft"
+      "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300"
+    when "inactive", "failed", "archived", "deleted"
+      "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300"
+    when "paused", "on_hold"
+      "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300"
+    else
+      "bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-300"
+    end
+  else
+    "bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-300"
+  end
 %>
 
-<div class="bg-white rounded-lg shadow-md overflow-hidden border border-gray-200 hover:shadow-lg transition duration-300">
-  <div class="p-4">
+<div class="bg-card rounded-lg shadow-sm border border-border hover:shadow transition-shadow duration-300">
+  <div class="p-5">
     <div class="flex items-start justify-between">
-      <div>
-        <h3 class="text-lg font-semibold text-gray-900 mb-1">
-          <%= link_to title, path, class: "hover:text-blue-600" %>
-        </h3>
-        <% if subtitle %>
-          <p class="text-sm text-gray-600 mb-2"><%= subtitle %></p>
-        <% end %>
+      <div class="flex items-start gap-3">
+        <div class="h-10 w-10 rounded-full flex items-center justify-center bg-primary/10 text-primary shrink-0">
+          <i class="fas fa-<%= icon %>"></i>
+        </div>
+        
+        <div>
+          <h3 class="text-lg font-semibold text-card-foreground">
+            <%= link_to title, path, class: "hover:text-primary focus:text-primary focus:outline-none transition-colors" %>
+          </h3>
+          
+          <% if subtitle %>
+            <p class="text-sm text-muted-foreground mt-1"><%= subtitle %></p>
+          <% end %>
+        </div>
       </div>
       
-      <div class="badge">
-        <span class="px-2 py-1 text-xs rounded-full bg-gray-100 text-gray-800">
+      <div>
+        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-secondary text-secondary-foreground">
           <%= item.class.name.titleize %>
         </span>
       </div>
     </div>
     
     <% if description %>
-      <p class="text-gray-700 text-sm mb-4 line-clamp-2"><%= truncate(description, length: 120) %></p>
+      <p class="text-muted-foreground text-sm mt-3 line-clamp-2"><%= truncate(description, length: 120) %></p>
     <% end %>
     
-    <div class="mt-3 space-y-2">
+    <div class="mt-4 space-y-1.5">
       <% fields.each do |field| %>
         <% if item.respond_to?(field) && item.send(field).present? %>
-          <div class="flex items-center text-xs text-gray-600">
-            <span class="font-medium mr-2"><%= field.to_s.humanize %>:</span>
+          <div class="flex items-center text-xs text-muted-foreground">
+            <span class="font-medium mr-2 text-foreground"><%= field.to_s.humanize %>:</span>
             <% value = item.send(field) %>
             <% if field == :organization_id && item.respond_to?(:organization) && item.organization %>
               <%= item.organization.name %>
             <% elsif field == :created_at %>
               <%= value.strftime("%b %d, %Y") %>
+            <% elsif field == :due_date && item.respond_to?(:due_date) %>
+              <%= value.strftime("%b %d, %Y") %>
+            <% elsif field == :status %>
+              <span class="px-2 py-0.5 rounded-full text-xs <%= status_color %>">
+                <%= value.is_a?(String) ? value.titleize : value %>
+              </span>
             <% else %>
               <%= value.is_a?(String) ? value.titleize : value %>
             <% end %>
@@ -74,19 +127,27 @@
     </div>
   </div>
   
-  <div class="bg-gray-50 px-4 py-3 border-t border-gray-200 flex justify-between items-center">
-    <%= link_to "View", path, class: "text-blue-600 hover:text-blue-800 text-sm font-medium" %>
+  <div class="bg-muted/30 px-5 py-3 border-t border-border flex justify-between items-center">
+    <%= link_to path, class: "text-primary hover:text-primary/80 text-sm font-medium inline-flex items-center gap-1.5" do %>
+      View details
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-4 h-4">
+        <path fill-rule="evenodd" d="M5 10a.75.75 0 01.75-.75h6.638L10.23 7.29a.75.75 0 111.04-1.08l3.5 3.25a.75.75 0 010 1.08l-3.5 3.25a.75.75 0 11-1.04-1.08l2.158-1.96H5.75A.75.75 0 015 10z" clip-rule="evenodd" />
+      </svg>
+    <% end %>
     
     <% if item.respond_to?(:updated_at) %>
-      <span class="text-xs text-gray-500">
-        Updated <%= time_ago_in_words(item.updated_at) %> ago
+      <span class="text-xs text-muted-foreground inline-flex items-center gap-1">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-3.5 h-3.5">
+          <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm.75-13a.75.75 0 00-1.5 0v5c0 .414.336.75.75.75h4a.75.75 0 000-1.5h-3.25V5z" clip-rule="evenodd" />
+        </svg>
+        <%= time_ago_in_words(item.updated_at) %> ago
       </span>
     <% end %>
   </div>
   
   <% if defined?(similarity) && similarity %>
-    <div class="bg-indigo-50 px-4 py-2 border-t border-indigo-100 flex justify-end">
-      <span class="text-xs bg-indigo-100 text-indigo-800 rounded-full px-2 py-0.5">
+    <div class="bg-primary/5 px-5 py-2 border-t border-primary/10 flex justify-end">
+      <span class="text-xs bg-primary/10 text-primary rounded-full px-2.5 py-1 font-medium">
         <%= number_to_percentage(similarity * 100, precision: 0) %> match
       </span>
     </div>

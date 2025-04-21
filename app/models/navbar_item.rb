@@ -1,0 +1,2 @@
+class NavbarItem < ApplicationRecord
+end

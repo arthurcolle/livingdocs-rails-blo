@@ -1,0 +1,18 @@
+<div id="<%= dom_id user_session %>" class="w-full sm:w-auto my-5 space-y-5">
+  <div>
+    <strong class="block font-medium mb-1">User:</strong>
+    <%= user_session.user_id %>
+  </div>
+  <div>
+    <strong class="block font-medium mb-1">Session token:</strong>
+    <%= user_session.session_token %>
+  </div>
+  <div>
+    <strong class="block font-medium mb-1">Device:</strong>
+    <%= user_session.device %>
+  </div>
+  <div>
+    <strong class="block font-medium mb-1">Last seen at:</strong>
+    <%= user_session.last_seen_at %>
+  </div>
+</div>

@@ -30,27 +30,4 @@ class ApplicationController < ActionController::Base
     end
   end
 
-  # Method to get the current admin user for ActiveAdmin
-  def current_admin_user
-    # Use a memoized instance variable to prevent stack overflow
-    return @_current_admin_user if defined?(@_current_admin_user)
-    
-    Rails.logger.debug "ADMIN DEBUG: Checking admin authentication"
-    Rails.logger.debug "ADMIN DEBUG: warden.authenticated?(:admin_user) = #{warden.authenticated?(:admin_user)}"
-    Rails.logger.debug "ADMIN DEBUG: user_signed_in? = #{user_signed_in?}" if respond_to?(:user_signed_in?)
-    Rails.logger.debug "ADMIN DEBUG: current_user = #{current_user.inspect}" if respond_to?(:current_user) && current_user
-    
-    @_current_admin_user = 
-      if warden.authenticated?(:admin_user)
-        admin = warden.user(scope: :admin_user)
-        Rails.logger.debug "ADMIN DEBUG: Using admin_user: #{admin.inspect}"
-        admin
-      elsif respond_to?(:user_signed_in?) && user_signed_in? && current_user.admin?
-        Rails.logger.debug "ADMIN DEBUG: Using regular user with admin flag: #{current_user.inspect}"
-        current_user
-      else
-        Rails.logger.debug "ADMIN DEBUG: No admin user found"
-        nil
-      end
-  end
 end

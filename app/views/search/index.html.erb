@@ -12,75 +12,127 @@
       left: 0;
       right: 0;
       padding: 1rem;
-      background: rgba(255, 255, 255, 0.9);
+      background: hsl(var(--background) / 0.95);
       backdrop-filter: blur(10px);
       z-index: 10;
+      border-top: 1px solid hsl(var(--border));
     }
     /* Make sure the footer doesn't overlap with fixed content */
     body > .footer {
       margin-bottom: 80px;
     }
+    /* Typing indicator */
+    .typing-indicator {
+      display: flex;
+      align-items: center;
+    }
+    .typing-indicator span {
+      height: 10px;
+      width: 10px;
+      margin: 0 2px;
+      background-color: hsl(var(--muted-foreground) / 0.5);
+      border-radius: 50%;
+      display: inline-block;
+      opacity: 0.4;
+    }
+    .typing-indicator span:nth-child(1) {
+      animation: pulse 1s infinite;
+    }
+    .typing-indicator span:nth-child(2) {
+      animation: pulse 1s infinite 0.2s;
+    }
+    .typing-indicator span:nth-child(3) {
+      animation: pulse 1s infinite 0.4s;
+    }
+    @keyframes pulse {
+      0% { opacity: 0.4; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.2); }
+      100% { opacity: 0.4; transform: scale(1); }
+    }
+    /* Drag and drop styling */
+    body.drag-active::after {
+      content: "Drop files here";
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: hsl(var(--background) / 0.85);
+      border: 3px dashed hsl(var(--primary) / 0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      color: hsl(var(--primary));
+      z-index: 9999;
+      backdrop-filter: blur(5px);
+    }
   </style>
 <% end %>
 
-<%# Chat-like search interface that mimics OpenAI ChatGPT style %>
+<%# Modern chat-like search interface with shadcn-style components %>
 <div class="search-container mt-4 mb-24">
   <div class="text-center mb-8">
-    <h1 class="text-3xl font-bold text-gray-900">What's on the agenda today?</h1>
+    <h1 class="text-4xl font-bold text-gray-900 dark:text-gray-100">What can I help you with today?</h1>
+    <p class="text-muted-foreground mt-2 text-lg">Search across your data or upload new files</p>
   </div>
   
   <%# Chat history container %>
   <div id="chat-history" class="max-w-3xl mx-auto mb-6 space-y-6">
     <% if params[:term].present? %>
       <%# User query %>
-      <div class="bg-white rounded-xl p-4 shadow border border-gray-200">
+      <div class="bg-card rounded-xl p-4 shadow-sm border border-border">
         <div class="flex items-start">
           <div class="flex-shrink-0">
-            <div class="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center">
-              <i class="fas fa-user text-gray-600"></i>
+            <div class="w-10 h-10 rounded-full bg-secondary flex items-center justify-center">
+              <i class="fas fa-user text-secondary-foreground"></i>
             </div>
           </div>
           <div class="ml-3 flex-1">
-            <p class="text-gray-900"><%= params[:term] %></p>
+            <p class="text-card-foreground"><%= params[:term] %></p>
           </div>
         </div>
       </div>
       
       <%# Assistant response %>
-      <div class="bg-white rounded-xl p-4 shadow border border-gray-200">
+      <div class="bg-card rounded-xl p-6 shadow-sm border border-border">
         <div class="flex items-start">
           <div class="flex-shrink-0">
-            <div class="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center">
-              <i class="fas fa-robot text-white"></i>
+            <div class="w-10 h-10 rounded-full bg-primary flex items-center justify-center">
+              <i class="fas fa-robot text-primary-foreground"></i>
             </div>
           </div>
-          <div class="ml-3 flex-1">
+          <div class="ml-4 flex-1">
             <% if @search_results[:total_count] > 0 || @search_results[:semantic_results]&.any? %>
-              <p class="text-gray-900 mb-4">Here are the results for "<strong><%= params[:term] %></strong>":</p>
+              <p class="text-card-foreground mb-4">Here are the results for "<strong><%= params[:term] %></strong>":</p>
               
               <%# Semantic results section %>
               <% if @search_results[:semantic_results]&.any? %>
                 <div class="mb-6">
-                  <h3 class="text-sm font-semibold text-gray-700 mb-3">
-                    <i class="fas fa-lightbulb text-purple-600 mr-1"></i>
+                  <h3 class="text-sm font-semibold text-foreground mb-3 flex items-center">
+                    <i class="fas fa-lightbulb text-yellow-500 dark:text-yellow-400 mr-2"></i>
                     Best Semantic Matches
                   </h3>
-                  <div class="grid grid-cols-1 gap-3">
+                  <div class="grid grid-cols-1 gap-4">
                     <% @search_results[:semantic_results].first(4).each do |semantic_result| %>
-                      <div class="border border-gray-200 rounded-lg p-3 bg-white hover:bg-gray-50 transition">
+                      <div class="border border-border rounded-lg p-4 bg-background hover:bg-accent transition-colors">
                         <div class="flex justify-between items-start">
                           <div>
-                            <span class="inline-block text-xs font-medium text-gray-500 mb-1"><%= semantic_result[:type].titleize %></span>
-                            <h4 class="text-sm font-medium text-gray-900">
+                            <span class="inline-block text-xs font-medium text-muted-foreground mb-1">
+                              <%= semantic_result[:type].titleize %>
+                            </span>
+                            <h4 class="text-sm font-medium text-foreground">
                               <%= link_to semantic_result[:document].respond_to?(:name) ? semantic_result[:document].name : semantic_result[:document].to_s,
                                       polymorphic_path(semantic_result[:document]),
-                                      class: "hover:text-blue-600" %>
+                                      class: "hover:text-primary transition-colors" %>
                             </h4>
                             <% if semantic_result[:document].respond_to?(:description) && semantic_result[:document].description.present? %>
-                              <p class="text-xs text-gray-600 mt-1"><%= semantic_result[:document].description %></p>
+                              <p class="text-xs text-muted-foreground mt-1">
+                                <%= semantic_result[:document].description.truncate(120) %>
+                              </p>
                             <% end %>
                           </div>
-                          <span class="text-xs bg-blue-100 text-blue-800 rounded-full px-2 py-0.5">
+                          <span class="text-xs bg-primary/10 text-primary rounded-full px-2 py-1 font-medium">
                             <%= number_to_percentage(semantic_result[:similarity] * 100, precision: 0) %>
                           </span>
                         </div>
@@ -89,8 +141,8 @@
                   </div>
                   
                   <% if @search_results[:semantic_results].count > 4 %>
-                    <div class="mt-2 text-right">
-                      <%= link_to search_path(params.permit!.merge(semantic_only: true)), class: "text-sm text-blue-600 hover:text-blue-800 flex items-center justify-end" do %>
+                    <div class="mt-3 text-right">
+                      <%= link_to search_path(params.permit!.merge(semantic_only: true)), class: "text-sm text-primary hover:text-primary/80 flex items-center justify-end" do %>
                         See all <%= @search_results[:semantic_results].count %> semantic matches
                         <i class="fas fa-chevron-right ml-1"></i>
                       <% end %>
@@ -103,47 +155,70 @@
               <% @search_results[:results].each do |model_name, items| %>
                 <% next if items.empty? %>
                 <div class="mb-6">
-                  <h3 class="text-sm font-semibold text-gray-700 mb-3">
-                    <i class="fas fa-folder text-gray-600 mr-1"></i>
+                  <h3 class="text-sm font-semibold text-foreground mb-3 flex items-center">
+                    <i class="fas fa-folder text-blue-500 dark:text-blue-400 mr-2"></i>
                     <%= model_name.titleize.pluralize %> (<%= items.count %>)
                   </h3>
-                  <div class="grid grid-cols-1 gap-3">
-                    <% items.first(4).each do |item| %>
-                      <div class="border border-gray-200 rounded-lg p-3 bg-white hover:bg-gray-50 transition">
-                        <div class="flex justify-between">
-                          <div>
-                            <h4 class="text-sm font-medium text-gray-900">
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <% items.first(6).each do |item| %>
+                      <div class="border border-border rounded-lg p-4 bg-background hover:bg-accent transition-colors">
+                        <div class="flex flex-col h-full">
+                          <div class="flex items-start justify-between mb-2">
+                            <h4 class="text-sm font-medium text-foreground">
                               <%= link_to item.respond_to?(:name) ? item.name : item.to_s,
                                       polymorphic_path(item),
-                                      class: "hover:text-blue-600" %>
+                                      class: "hover:text-primary transition-colors line-clamp-1" %>
                             </h4>
-                            <% if item.respond_to?(:description) && item.description.present? %>
-                              <p class="text-xs text-gray-600 mt-1"><%= item.description %></p>
+                            <span class="text-xs bg-secondary text-secondary-foreground rounded-full px-2 py-1 ml-2 whitespace-nowrap">
+                              <%= item.class.name.titleize %>
+                            </span>
+                          </div>
+                          
+                          <% if item.respond_to?(:description) && item.description.present? %>
+                            <p class="text-xs text-muted-foreground mt-1 line-clamp-2 flex-grow">
+                              <%= item.description %>
+                            </p>
+                          <% end %>
+                          
+                          <div class="mt-3 flex items-center text-xs text-muted-foreground">
+                            <% if item.respond_to?(:created_at) %>
+                              <span class="flex items-center">
+                                <i class="fas fa-calendar-alt mr-1"></i>
+                                <%= item.created_at.strftime("%b %d, %Y") %>
+                              </span>
+                            <% end %>
+                            
+                            <% if item.respond_to?(:user) && item.user.present? %>
+                              <span class="flex items-center ml-3">
+                                <i class="fas fa-user mr-1"></i>
+                                <%= item.user.email.split('@').first %>
+                              </span>
                             <% end %>
                           </div>
-                          <span class="text-xs bg-gray-100 text-gray-800 rounded-full px-2 py-0.5 h-fit">
-                            <%= item.class.name.titleize %>
-                          </span>
                         </div>
                       </div>
                     <% end %>
-                    
-                    <% if items.count > 4 %>
-                      <div class="border border-gray-200 border-dashed rounded-lg p-3 bg-white text-center">
-                        <%= link_to search_path(params.permit!.merge(model_type: model_name)), class: "text-sm text-blue-600 hover:text-blue-800 flex items-center justify-center" do %>
-                          View all <%= items.count %> <%= model_name.titleize.pluralize %>
-                          <i class="fas fa-chevron-right ml-1"></i>
-                        <% end %>
-                      </div>
-                    <% end %>
                   </div>
+                  
+                  <% if items.count > 6 %>
+                    <div class="mt-3 text-right">
+                      <%= link_to search_path(params.permit!.merge(model_type: model_name)), class: "text-sm text-primary hover:text-primary/80 flex items-center justify-end" do %>
+                        View all <%= items.count %> <%= model_name.titleize.pluralize %>
+                        <i class="fas fa-chevron-right ml-1"></i>
+                      <% end %>
+                    </div>
+                  <% end %>
                 </div>
               <% end %>
             <% else %>
-              <div class="text-center py-6">
-                <i class="fas fa-search text-gray-400 text-5xl mb-3"></i>
-                <h3 class="mt-2 text-sm font-medium text-gray-900">No results found</h3>
-                <p class="mt-1 text-sm text-gray-500">Try adjusting your search terms or filters.</p>
+              <div class="py-12 flex flex-col items-center justify-center">
+                <div class="w-20 h-20 rounded-full bg-secondary flex items-center justify-center mb-4">
+                  <i class="fas fa-search text-muted-foreground text-3xl"></i>
+                </div>
+                <h3 class="text-lg font-medium text-foreground mb-1">No results found</h3>
+                <p class="text-muted-foreground text-center max-w-md">
+                  Try adjusting your search terms, checking for typos, or using more general keywords.
+                </p>
               </div>
             <% end %>
           </div>
@@ -151,62 +226,84 @@
       </div>
     <% else %>
       <%# Welcome message when no search term %>
-      <div class="bg-white rounded-xl p-4 shadow border border-gray-200">
+      <div class="bg-card rounded-xl p-6 shadow-sm border border-border">
         <div class="flex items-start">
           <div class="flex-shrink-0">
-            <div class="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center">
-              <i class="fas fa-robot text-white"></i>
+            <div class="w-10 h-10 rounded-full bg-primary flex items-center justify-center">
+              <i class="fas fa-robot text-primary-foreground"></i>
             </div>
           </div>
-          <div class="ml-3 flex-1">
-            <p class="text-gray-900">Hello! I can help you find information or you can upload files. What would you like to do today?</p>
+          <div class="ml-4 flex-1">
+            <p class="text-card-foreground text-lg">Hello! I can help you find information or you can upload files. What would you like to do today?</p>
             
             <%# Quick action cards %>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4">
-              <div class="border border-gray-200 rounded-lg p-3 bg-white hover:bg-gray-50 transition cursor-pointer" 
-                   onclick="document.querySelector('input[name=term]').value='recent documents'; document.querySelector('form.search-form').submit();">
-                <h3 class="font-medium text-gray-900">
-                  <i class="fas fa-clock text-blue-600 mr-1"></i>
-                  Find recent documents
-                </h3>
-                <p class="text-xs text-gray-600 mt-1">View the latest documents added to your knowledge base</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-6">
+              <div class="border border-border rounded-lg p-4 bg-background hover:bg-accent hover:border-accent cursor-pointer transition-all" 
+                   onclick="document.querySelector('input[name=term]').value='recent documents'; document.querySelector('form.search-form').submit();"
+                   data-search="recent documents"
+                   class="quick-action-card">
+                <div class="flex items-start">
+                  <div class="w-10 h-10 rounded-full bg-blue-100 dark:bg-blue-900 flex items-center justify-center mr-3">
+                    <i class="fas fa-clock text-blue-600 dark:text-blue-400"></i>
+                  </div>
+                  <div>
+                    <h3 class="font-medium text-foreground">Find recent documents</h3>
+                    <p class="text-xs text-muted-foreground mt-1">View the latest documents added to your knowledge base</p>
+                  </div>
+                </div>
               </div>
               
-              <div class="border border-gray-200 rounded-lg p-3 bg-white hover:bg-gray-50 transition cursor-pointer" 
-                   onclick="document.querySelector('input[name=term]').value='my projects'; document.querySelector('form.search-form').submit();">
-                <h3 class="font-medium text-gray-900">
-                  <i class="fas fa-project-diagram text-purple-600 mr-1"></i>
-                  Find my projects
-                </h3>
-                <p class="text-xs text-gray-600 mt-1">View all projects you are participating in</p>
+              <div class="border border-border rounded-lg p-4 bg-background hover:bg-accent hover:border-accent cursor-pointer transition-all" 
+                   onclick="document.querySelector('input[name=term]').value='my projects'; document.querySelector('form.search-form').submit();"
+                   data-search="my projects"
+                   class="quick-action-card">
+                <div class="flex items-start">
+                  <div class="w-10 h-10 rounded-full bg-purple-100 dark:bg-purple-900 flex items-center justify-center mr-3">
+                    <i class="fas fa-project-diagram text-purple-600 dark:text-purple-400"></i>
+                  </div>
+                  <div>
+                    <h3 class="font-medium text-foreground">Find my projects</h3>
+                    <p class="text-xs text-muted-foreground mt-1">View all projects you are participating in</p>
+                  </div>
+                </div>
               </div>
               
-              <div class="border border-gray-200 rounded-lg p-3 bg-white hover:bg-gray-50 transition cursor-pointer" 
-                   onclick="document.getElementById('file-upload').click();">
-                <h3 class="font-medium text-gray-900">
-                  <i class="fas fa-file-upload text-green-600 mr-1"></i>
-                  Upload a file
-                </h3>
-                <p class="text-xs text-gray-600 mt-1">Add documents to your knowledge base</p>
+              <div class="border border-border rounded-lg p-4 bg-background hover:bg-accent hover:border-accent cursor-pointer transition-all" 
+                   onclick="document.getElementById('file-upload').click();"
+                   class="quick-action-card">
+                <div class="flex items-start">
+                  <div class="w-10 h-10 rounded-full bg-green-100 dark:bg-green-900 flex items-center justify-center mr-3">
+                    <i class="fas fa-file-upload text-green-600 dark:text-green-400"></i>
+                  </div>
+                  <div>
+                    <h3 class="font-medium text-foreground">Upload a file</h3>
+                    <p class="text-xs text-muted-foreground mt-1">Add documents to your knowledge base</p>
+                  </div>
+                </div>
               </div>
               
-              <div class="border border-gray-200 rounded-lg p-3 bg-white hover:bg-gray-50 transition cursor-pointer" 
-                   onclick="document.getElementById('settings-toggle').click();">
-                <h3 class="font-medium text-gray-900">
-                  <i class="fas fa-sliders-h text-orange-600 mr-1"></i>
-                  Advanced search
-                </h3>
-                <p class="text-xs text-gray-600 mt-1">Filter by date, type, and more</p>
+              <div class="border border-border rounded-lg p-4 bg-background hover:bg-accent hover:border-accent cursor-pointer transition-all" 
+                   onclick="document.getElementById('settings-toggle').click();"
+                   class="quick-action-card">
+                <div class="flex items-start">
+                  <div class="w-10 h-10 rounded-full bg-amber-100 dark:bg-amber-900 flex items-center justify-center mr-3">
+                    <i class="fas fa-sliders-h text-amber-600 dark:text-amber-400"></i>
+                  </div>
+                  <div>
+                    <h3 class="font-medium text-foreground">Advanced search</h3>
+                    <p class="text-xs text-muted-foreground mt-1">Filter by date, type, and more</p>
+                  </div>
+                </div>
               </div>
             </div>
             
             <%# Popular searches %>
-            <div class="mt-6 bg-gray-50 rounded-lg p-4">
-              <h3 class="text-sm font-medium text-gray-700 mb-2">Popular searches</h3>
+            <div class="mt-8 rounded-lg p-4 border border-border bg-background/80">
+              <h3 class="text-sm font-medium text-foreground mb-3">Popular searches</h3>
               <div class="flex flex-wrap gap-2">
-                <% ["project status", "recent uploads", "meeting notes", "team members", "quarterly reports"].each do |suggestion| %>
+                <% ["project status", "recent uploads", "meeting notes", "team members", "quarterly reports", "activity logs", "knowledge base", "tasks"].each do |suggestion| %>
                   <button type="button" 
-                          class="px-3 py-1 bg-white border border-gray-300 rounded-full text-xs text-gray-700 hover:bg-gray-100"
+                          class="px-3 py-1.5 bg-secondary text-secondary-foreground rounded-full text-xs hover:bg-secondary/80 transition-colors"
                           onclick="document.querySelector('input[name=term]').value='<%= suggestion %>'; document.querySelector('form.search-form').submit();">
                     <%= suggestion %>
                   </button>
@@ -220,60 +317,52 @@
   </div>
 </div>
 
-<%# Fixed search input at the bottom %>
+<%# Fixed search input at the bottom - ChatGPT style %>
 <div class="chat-input-container">
   <div class="max-w-3xl mx-auto px-4">
     <%= form_with url: search_path, method: :get, class: "search-form", data: { controller: "search-filters" } do |f| %>
-      <div class="relative flex items-center bg-white rounded-lg shadow-lg border border-gray-200 p-1">
+      <div class="relative flex items-center bg-card rounded-lg shadow-md border border-border p-1.5">
         <%# Add file button %>
         <button type="button" 
-                class="p-2 text-gray-500 hover:text-blue-600 rounded-full"
+                class="p-2 text-muted-foreground hover:text-foreground rounded-md hover:bg-accent transition-colors"
                 title="Add files"
                 onclick="document.getElementById('file-upload').click();">
-          <i class="fas fa-plus"></i>
+          <i class="fas fa-paperclip"></i>
         </button>
         
         <%# Input field %>
         <div class="relative flex-grow">
           <%= f.text_field :term, 
-                        placeholder: "Ask anything...", 
+                        placeholder: "Send a message or upload files...", 
                         value: params[:term],
-                        class: "border-0 w-full px-4 py-3 rounded-lg text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-0",
+                        class: "border-0 w-full px-4 py-3 bg-transparent text-foreground placeholder-muted-foreground focus:outline-none focus:ring-0 text-base",
                         data: { search_filters_target: "searchInput", action: "keydown->search-filters#handleKeydown" } %>
         </div>
         
         <%# Action buttons on right %>
-        <div class="flex items-center">
-          <%# Globe search button %>
-          <button type="button" 
-                  class="px-3 py-1 bg-gray-100 text-gray-800 text-sm rounded-full mr-2 flex items-center" 
-                  title="Deep research">
-            <i class="fas fa-globe mr-1"></i>
-            <span>Deep research</span>
-          </button>
-          
+        <div class="flex items-center space-x-1">
           <%# Settings button %>
           <button id="settings-toggle" 
                   type="button" 
-                  class="p-2 text-gray-500 hover:text-blue-600" 
+                  class="p-2 text-muted-foreground hover:text-foreground rounded-md hover:bg-accent transition-colors" 
                   title="Search settings"
                   data-action="click->search-filters#toggleFilters"
                   aria-expanded="false" 
                   aria-controls="settings-panel">
-            <i class="fas fa-cog"></i>
+            <i class="fas fa-sliders-h"></i>
           </button>
           
           <%# Microphone button %>
           <button type="button" 
-                  class="p-2 text-gray-500 hover:text-blue-600" 
+                  class="p-2 text-muted-foreground hover:text-foreground rounded-md hover:bg-accent transition-colors" 
                   title="Voice search">
             <i class="fas fa-microphone"></i>
           </button>
           
           <%# Search button %>
           <button type="submit" 
-                  class="ml-1 px-4 py-2 bg-blue-600 text-white rounded-full hover:bg-blue-700 focus:outline-none">
-            <i class="fas fa-search"></i>
+                  class="ml-1 px-4 py-2.5 bg-primary text-primary-foreground rounded-md hover:bg-primary/90 focus:outline-none transition-colors">
+            <i class="fas fa-paper-plane"></i>
           </button>
         </div>
       </div>
@@ -283,42 +372,42 @@
       
       <%# Search filters panel %>
       <div id="settings-panel" 
-           class="hidden mt-3 bg-white shadow-lg rounded-lg p-4 border border-gray-200"
+           class="hidden mt-3 bg-card shadow-lg rounded-lg p-4 border border-border"
            data-search-filters-target="panel">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <%# Content Type Filter %>
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">Content Type</label>
+            <label class="block text-sm font-medium text-foreground mb-1.5">Content Type</label>
             <%= f.select :model_type, 
                       options_for_select([["All Types", ""]] + SearchService::SEARCHABLE_MODELS.map { |m| [m.name.titleize, m.name] }, params[:model_type]),
                       {}, 
-                      { class: "w-full rounded-md border border-gray-300 py-2 px-3 text-sm text-gray-700 focus:ring-blue-500 focus:border-blue-500", 
+                      { class: "w-full rounded-md border border-input bg-transparent py-2 px-3 text-sm text-foreground focus:ring-2 focus:ring-ring focus:border-input", 
                         data: { action: "change->search-filters#updateFilters" } } %>
           </div>
           
           <%# Organization Filter %>
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">Organization</label>
+            <label class="block text-sm font-medium text-foreground mb-1.5">Organization</label>
             <%= f.select :organization_id, 
                       options_for_select([["All Organizations", ""]] + Organization.all.map { |o| [o.name, o.id] }, params[:organization_id]),
                       {}, 
-                      { class: "w-full rounded-md border border-gray-300 py-2 px-3 text-sm text-gray-700 focus:ring-blue-500 focus:border-blue-500",
+                      { class: "w-full rounded-md border border-input bg-transparent py-2 px-3 text-sm text-foreground focus:ring-2 focus:ring-ring focus:border-input",
                         data: { action: "change->search-filters#updateFilters" } } %>
           </div>
           
           <%# Date Range Filters %>
           <div class="sm:col-span-2">
-            <label class="block text-sm font-medium text-gray-700 mb-1">Date Range</label>
+            <label class="block text-sm font-medium text-foreground mb-1.5">Date Range</label>
             <div class="flex items-center gap-2">
               <%= f.date_field :created_after, 
                             value: params[:created_after], 
-                            class: "rounded-md border border-gray-300 py-2 px-3 text-sm text-gray-700 focus:ring-blue-500 focus:border-blue-500",
+                            class: "rounded-md border border-input bg-transparent py-2 px-3 text-sm text-foreground focus:ring-2 focus:ring-ring focus:border-input",
                             placeholder: "From",
                             data: { action: "change->search-filters#updateFilters" } %>
-              <span class="text-gray-500">to</span>
+              <span class="text-muted-foreground">to</span>
               <%= f.date_field :created_before, 
                             value: params[:created_before], 
-                            class: "rounded-md border border-gray-300 py-2 px-3 text-sm text-gray-700 focus:ring-blue-500 focus:border-blue-500",
+                            class: "rounded-md border border-input bg-transparent py-2 px-3 text-sm text-foreground focus:ring-2 focus:ring-ring focus:border-input",
                             placeholder: "To",
                             data: { action: "change->search-filters#updateFilters" } %>
             </div>
@@ -330,16 +419,16 @@
               <label class="inline-flex items-center">
                 <%= f.check_box :semantic_search, 
                               checked: params[:semantic_search] != "0", 
-                              class: "rounded border-gray-300 text-blue-600 focus:ring-blue-500 mr-2",
+                              class: "rounded border-input bg-transparent text-primary focus:ring-primary mr-2",
                               data: { action: "change->search-filters#updateFilters" } %>
-                <span class="text-sm text-gray-700">Use semantic search</span>
+                <span class="text-sm text-foreground">Use semantic search</span>
               </label>
               <label class="inline-flex items-center">
                 <%= f.check_box :include_archived, 
                               checked: params[:include_archived] == "1", 
-                              class: "rounded border-gray-300 text-blue-600 focus:ring-blue-500 mr-2",
+                              class: "rounded border-input bg-transparent text-primary focus:ring-primary mr-2",
                               data: { action: "change->search-filters#updateFilters" } %>
-                <span class="text-sm text-gray-700">Include archived items</span>
+                <span class="text-sm text-foreground">Include archived items</span>
               </label>
             </div>
           </div>
@@ -347,12 +436,12 @@
         
         <%# Active filters display %>
         <% if params.permit!.except(:controller, :action, :authenticity_token, :term).to_h.keys.any? %>
-          <div class="active-filters flex flex-wrap items-center gap-2 mt-4 pt-4 border-t border-gray-100">
-            <span class="text-sm text-gray-500">Active filters:</span>
+          <div class="active-filters flex flex-wrap items-center gap-2 mt-4 pt-4 border-t border-border">
+            <span class="text-sm text-muted-foreground">Active filters:</span>
             
             <% params.permit!.except(:controller, :action, :authenticity_token, :page, :per_page, :term).to_h.each do |key, value| %>
               <% next if value.blank? %>
-              <div class="filter-pill bg-indigo-100 text-indigo-800 px-3 py-1 rounded-full text-sm flex items-center">
+              <div class="filter-pill bg-primary/10 text-primary px-3 py-1 rounded-full text-xs flex items-center">
                 <%= key.to_s.humanize %>: 
                 <% if key.to_s == "model_type" && defined?(SearchService::SEARCHABLE_MODELS) %>
                   <%= SearchService::SEARCHABLE_MODELS.find { |m| m.name == value }&.name&.titleize || value.to_s.titleize %>
@@ -363,13 +452,13 @@
                 <% else %>
                   <%= value.to_s.titleize %>
                 <% end %>
-                <%= link_to search_path(params.permit!.except(key)), class: "ml-2 text-indigo-600 hover:text-indigo-800", data: { action: "click->search-filters#removeFilter" } do %>
+                <%= link_to search_path(params.permit!.except(key)), class: "ml-2 text-primary hover:text-primary/80", data: { action: "click->search-filters#removeFilter" } do %>
                   <i class="fas fa-times"></i>
                 <% end %>
               </div>
             <% end %>
             
-            <%= link_to "Clear all", search_path(term: params[:term]), class: "text-sm text-indigo-600 hover:text-indigo-800 ml-2", data: { action: "click->search-filters#clearAllFilters" } %>
+            <%= link_to "Clear all", search_path(term: params[:term]), class: "text-xs text-primary hover:text-primary/80 ml-2", data: { action: "click->search-filters#clearAllFilters" } %>
           </div>
         <% end %>
       </div>

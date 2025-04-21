@@ -9,6 +9,7 @@ export default class extends Controller {
   static targets = ["navGroup", "navGroupItems", "toggleIcon"]
   
   connect() {
+    console.log("SidebarNav controller connected")
     // Initialize nav groups based on current page
     this.initializeActiveGroups()
   }
@@ -19,64 +20,41 @@ export default class extends Controller {
    * @param {Event} event - The click event.
    */
   toggle(event) {
-    // event.currentTarget refers to the element with the data-action attribute
+    // Toggle expansion of the navigation group
     const navGroupHeader = event.currentTarget
     const navGroup = navGroupHeader.closest('.nav-group')
     const navGroupItems = navGroup?.querySelector('.nav-group-items')
-    const toggleIcon = navGroupHeader.querySelector('.toggle-icon')
 
     if (!navGroup || !navGroupItems) {
       return
     }
 
-    // Toggle visibility
-    const isHidden = navGroupItems.classList.contains('hidden')
-    navGroupItems.classList.toggle('hidden')
+    // Toggle 'expanded' class for CSS-based expand/collapse
+    const isExpanded = navGroup.classList.toggle('expanded')
 
     // Update ARIA attributes
-    navGroupHeader.setAttribute('aria-expanded', String(isHidden)) // Use String() for attribute values
-    navGroupItems.setAttribute('aria-hidden', String(!isHidden))   // Use String() for attribute values
-
-    // Rotate icon
-    if (toggleIcon) {
-      // Ensure transform class is present if it's not already
-      if (!toggleIcon.classList.contains('transform')) {
-        toggleIcon.classList.add('transform');
-      }
-      // Toggle the rotation class
-      toggleIcon.classList.toggle('rotate-180', isHidden) // Add rotate-180 if expanding, remove if collapsing
-    }
+    navGroupHeader.setAttribute('aria-expanded', String(isExpanded))
+    navGroupItems.setAttribute('aria-hidden', String(!isExpanded))
   }
 
   /**
    * Expands the navigation group containing the currently active link on page load.
    */
   initializeActiveGroups() {
-    // Find the active link
+    // Expand the group containing the currently active link on page load
     const activeLink = this.element.querySelector('.nav-link.active')
-    if (!activeLink) {
-      return;
-    }
+    if (!activeLink) return
 
-    // Find its parent nav group
     const navGroup = activeLink.closest('.nav-group')
-    if (!navGroup) {
-      return;
-    }
+    if (!navGroup) return
 
-    // Expand the group
     const navGroupHeader = navGroup.querySelector('.nav-group-header')
     const navGroupItems = navGroup.querySelector('.nav-group-items')
-    const toggleIcon = navGroupHeader?.querySelector('.toggle-icon')
+    if (!navGroupHeader || !navGroupItems) return
 
-    if (navGroupHeader && navGroupItems && navGroupItems.classList.contains('hidden')) {
-      navGroupItems.classList.remove('hidden')
-      navGroupHeader.setAttribute('aria-expanded', 'true')
-      navGroupItems.setAttribute('aria-hidden', 'false')
-
-      if (toggleIcon) {
-        toggleIcon.classList.add('transform', 'rotate-180')
-      }
-    }
+    // Add 'expanded' class to show items
+    navGroup.classList.add('expanded')
+    navGroupHeader.setAttribute('aria-expanded', 'true')
+    navGroupItems.setAttribute('aria-hidden', 'false')
   }
 }

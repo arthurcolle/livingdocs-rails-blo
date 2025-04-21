@@ -1,0 +1,2 @@
+module NavbarPermissionsHelper
+end

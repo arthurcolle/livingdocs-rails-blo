@@ -1,0 +1,37 @@
+<%= form_with(model: webhook_event, class: "contents") do |form| %>
+  <% if webhook_event.errors.any? %>
+    <div id="error_explanation" class="bg-red-50 text-red-500 px-3 py-2 font-medium rounded-md mt-3">
+      <h2><%= pluralize(webhook_event.errors.count, "error") %> prohibited this webhook_event from being saved:</h2>
+
+      <ul class="list-disc ml-6">
+        <% webhook_event.errors.each do |error| %>
+          <li><%= error.full_message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="my-5">
+    <%= form.label :webhook_id %>
+    <%= form.text_field :webhook_id, class: ["block shadow-sm rounded-md border px-3 py-2 mt-2 w-full", {"border-gray-400 focus:outline-blue-600": webhook_event.errors[:webhook_id].none?, "border-red-400 focus:outline-red-600": webhook_event.errors[:webhook_id].any?}] %>
+  </div>
+
+  <div class="my-5">
+    <%= form.label :payload %>
+    <%= form.textarea :payload, rows: 4, class: ["block shadow-sm rounded-md border px-3 py-2 mt-2 w-full", {"border-gray-400 focus:outline-blue-600": webhook_event.errors[:payload].none?, "border-red-400 focus:outline-red-600": webhook_event.errors[:payload].any?}] %>
+  </div>
+
+  <div class="my-5">
+    <%= form.label :delivered_at %>
+    <%= form.datetime_field :delivered_at, class: ["block shadow-sm rounded-md border px-3 py-2 mt-2 w-full", {"border-gray-400 focus:outline-blue-600": webhook_event.errors[:delivered_at].none?, "border-red-400 focus:outline-red-600": webhook_event.errors[:delivered_at].any?}] %>
+  </div>
+
+  <div class="my-5">
+    <%= form.label :status %>
+    <%= form.text_field :status, class: ["block shadow-sm rounded-md border px-3 py-2 mt-2 w-full", {"border-gray-400 focus:outline-blue-600": webhook_event.errors[:status].none?, "border-red-400 focus:outline-red-600": webhook_event.errors[:status].any?}] %>
+  </div>
+
+  <div class="inline">
+    <%= form.submit class: "w-full sm:w-auto rounded-md px-3.5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white inline-block font-medium cursor-pointer" %>
+  </div>
+<% end %>

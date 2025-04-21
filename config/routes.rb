@@ -48,6 +48,10 @@ Rails.application.routes.draw do
   ActiveAdmin.routes(self)
   # Devise routes with OmniAuth callbacks
   devise_for :users, skip: :sessions, controllers: { omniauth_callbacks: 'users/omniauth_callbacks' }
+  # Add logout route (Devise sessions destroy) since sessions were skipped above
+  devise_scope :user do
+    delete 'users/sign_out', to: 'devise/sessions#destroy', as: :destroy_user_session
+  end
   # Remove the next line to avoid route name conflicts with Devise
   # resources :users
   
